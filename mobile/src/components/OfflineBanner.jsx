@@ -1,55 +1,52 @@
 /**
  * @file Persistent banner indicating cached offline viewing when network connectivity drops.
  */
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { useOnline } from '@/hooks/useOnline';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
+import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   banner: {
-    backgroundColor: theme.colors.haldi,
-    borderColor: theme.colors.rule,
+    backgroundColor: theme.colors.warningContainer,
     borderBottomWidth: theme.borders.hairline,
-    paddingVertical: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.md,
+    borderBottomColor: theme.colors.outlineStrong,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: theme.spacing.xs,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    backgroundColor: theme.colors.accent,
-  },
-  label: {
-    ...typeScale.caption,
-    color: theme.colors.haldiInk,
-    fontFamily: fonts.bodyBold,
+    gap: theme.spacing.sm,
   },
 });
 
 /**
- * Renders an amber offline indicator banner when the device lacks network connectivity.
+ * Renders a high-contrast offline indicator banner when network connectivity drops.
  *
+ * @param {object} [props] - Component props.
+ * @param {boolean} [props.forceVisible=false] - Forces preview rendering regardless of online state (for gallery preview).
  * @returns {JSX.Element | null} Banner element when offline, or `null` when online.
  */
-export function OfflineBanner() {
+export function OfflineBanner({ forceVisible = false } = {}) {
   const isOnline = useOnline();
   const { t } = useTranslation();
+  const theme = useTheme();
   const styles = useStyles(createStyles);
 
-  if (isOnline) {
+  if (isOnline && !forceVisible) {
     return null;
   }
 
   return (
-    <View style={styles.banner}>
-      <View style={styles.dot} />
-      <Text style={styles.label}>{t('common.offlineBanner')}</Text>
+    <View style={styles.banner} accessibilityRole="alert">
+      <Ionicons name="cloud-offline-outline" size={16} color={theme.colors.warning} />
+      <Text variant="caption" color="warning" weight="bold">
+        {t('common.offlineBanner')}
+      </Text>
     </View>
   );
 }

@@ -13,7 +13,7 @@ const createStyles = (theme) => ({
   },
   inner: {
     flex: 1,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.screen,
     paddingTop: theme.spacing.md,
   },
 });

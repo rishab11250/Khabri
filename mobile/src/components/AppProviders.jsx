@@ -8,9 +8,12 @@ import { ShareIntentProvider, useShareIntent } from 'expo-share-intent';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { useOnline } from '@/hooks/useOnline';
+import { useOfflineQueueStore } from '@/store/offlineQueue';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
@@ -31,10 +34,20 @@ function extractSharedUrl(raw) {
 
 function ShareIntentWatcher({ ready }) {
   const router = useRouter();
+  const isOnline = useOnline();
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntent({
     debug: false,
     resetOnBackground: true,
   });
+
+  useEffect(() => {
+    if (ready && isOnline) {
+      useOfflineQueueStore
+        .getState()
+        .flushQueue()
+        .catch(() => {});
+    }
+  }, [isOnline, ready]);
 
   useEffect(() => {
     if (!ready) return undefined;
@@ -94,17 +107,19 @@ export function AppProviders({ ready, children }) {
   const styles = useStyles(createStyles);
 
   return (
-    <ShareIntentProvider>
-      <ShareIntentWatcher ready={ready} />
-      <QueryClientProvider client={queryClient}>
-        <SafeAreaProvider>
-          <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
-          <View style={styles.root}>
-            <OfflineBanner />
-            {children}
-          </View>
-        </SafeAreaProvider>
-      </QueryClientProvider>
-    </ShareIntentProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <ShareIntentProvider>
+        <ShareIntentWatcher ready={ready} />
+        <QueryClientProvider client={queryClient}>
+          <SafeAreaProvider>
+            <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
+            <View style={styles.root}>
+              <OfflineBanner />
+              {children}
+            </View>
+          </SafeAreaProvider>
+        </QueryClientProvider>
+      </ShareIntentProvider>
+    </GestureHandlerRootView>
   );
 }

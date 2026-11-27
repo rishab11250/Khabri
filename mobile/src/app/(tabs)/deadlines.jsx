@@ -1,12 +1,16 @@
 /**
  * @file Deadlines tab displaying upcoming portal/user deadlines, calendar view, and CSV export.
  */
+import { FlashList } from '@shopify/flash-list';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { RefreshControl } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Masthead } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
+import { Header } from '@/components/Header';
 import { DeadlineRow } from '@/features/deadlines/components/DeadlineRow';
 import { DeadlinesEmptyState } from '@/features/deadlines/components/DeadlinesEmptyState';
 import { DeadlinesHeader } from '@/features/deadlines/components/DeadlinesHeader';
@@ -15,13 +19,19 @@ import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
 const createStyles = (theme) => ({
-  footer: {
-    height: theme.spacing.xl,
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  listContent: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.md,
+    paddingBottom: theme.spacing.xxl,
   },
 });
 
 /**
- * Renders the Deadlines Ledger list, month grid, and inline deadline creation form.
+ * Renders the Deadlines Ledger list, month grid, and Sheet deadline creation form.
  *
  * @returns {JSX.Element} Deadlines tab screen.
  */
@@ -29,9 +39,14 @@ export default function DeadlinesScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const styles = useStyles(createStyles);
+  const scrollY = useSharedValue(0);
+  const [pendingDelete, setPendingDelete] = useState(null);
+
   const {
     deadlines,
     isLoading,
+    isError,
+    errorMessage,
     isRefetching,
     refetch,
     viewMode,
@@ -53,25 +68,32 @@ export default function DeadlinesScreen() {
   } = useDeadlines();
 
   return (
-    <ScreenShell>
-      <Masthead
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Header
+        eyebrow={t('deadlines.remindersActive')}
         title={t('deadlines.title')}
-        subtitle={t('deadlines.remindersActive')}
+        scrollY={scrollY}
         rightAction={
-          <NewspaperButton
+          <Button
             size="sm"
-            variant="primary"
-            icon={showAdd ? 'close' : 'add'}
-            label={showAdd ? t('common.skip') : t('deadlines.addTitle')}
-            onPress={() => setShowAdd((s) => !s)}
+            variant="filled"
+            icon="add"
+            label={t('deadlines.addTitle')}
+            onPress={() => setShowAdd(true)}
           />
         }
       />
 
-      <FlatList
+      <FlashList
         data={deadlines}
+        extraData={`${viewMode}-${showAdd}-${statusError}`}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listContent}
+        onScroll={(event) => {
+          scrollY.value = event.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={16}
         ListHeaderComponent={
           <DeadlinesHeader
             t={t}
@@ -83,6 +105,7 @@ export default function DeadlinesScreen() {
             showExport={deadlines.length > 0}
             onExportCsv={handleExportCsv}
             showAdd={showAdd}
+            onCloseAdd={() => setShowAdd(false)}
             control={control}
             errors={errors}
             isCreating={isCreating}
@@ -95,7 +118,7 @@ export default function DeadlinesScreen() {
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={() => refetch()}
-            tintColor={theme.colors.accent}
+            tintColor={theme.colors.primary}
           />
         }
         renderItem={({ item }) => (
@@ -104,19 +127,37 @@ export default function DeadlinesScreen() {
             t={t}
             onToggleDone={toggleDone}
             onAddCalendar={handleAddCalendar}
-            onDelete={removeDeadline}
+            onDelete={(deadline) => setPendingDelete(deadline)}
           />
         )}
         ListEmptyComponent={
           <DeadlinesEmptyState
             t={t}
             isLoading={isLoading}
+            isError={isError}
+            errorMessage={errorMessage}
+            onRetry={() => refetch()}
             showAdd={showAdd}
             onShowAdd={() => setShowAdd(true)}
           />
         }
-        ListFooterComponent={<View style={styles.footer} />}
       />
-    </ScreenShell>
+
+      <Dialog
+        visible={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        title={pendingDelete?.label || t('watching.remove')}
+        message={t('deadlines.confirmRemove')}
+        cancelLabel={t('common.back')}
+        confirmLabel={t('watching.remove')}
+        destructive
+        onConfirm={() => {
+          if (pendingDelete) {
+            removeDeadline(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
+      />
+    </SafeAreaView>
   );
 }

@@ -3,21 +3,23 @@
  */
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Masthead } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Button } from '@/components/Button';
+import { Header } from '@/components/Header';
 import { PhotoProposalsList } from '@/features/watches/components/PhotoProposalsList';
 import { usePhotoResult } from '@/features/watches/hooks/usePhotoResult';
 import { useStyles } from '@/theme/useStyles';
 
 const createStyles = (theme) => ({
-  backWrap: {
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.md,
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
   },
   scrollContent: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.md,
     paddingBottom: theme.spacing.xxl,
   },
 });
@@ -34,19 +36,21 @@ export default function AddPhotoResultScreen() {
   const { extracted, proposals, error, isConfirming, confirmProposal } = usePhotoResult();
 
   return (
-    <ScreenShell>
-      <View style={styles.backWrap}>
-        <NewspaperButton
-          size="sm"
-          variant="card"
-          icon="arrow-back"
-          label={t('common.back')}
-          onPress={() => router.back()}
-        />
-      </View>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Header
+        title={t('add.proposalsTitle')}
+        leftAction={
+          <Button
+            variant="icon"
+            size="sm"
+            icon="arrow-back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/discover'))}
+            accessibilityLabel={t('common.back')}
+          />
+        }
+      />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <Masthead title={t('add.proposalsTitle')} />
         <PhotoProposalsList
           extracted={extracted}
           proposals={proposals}
@@ -56,6 +60,6 @@ export default function AddPhotoResultScreen() {
           onConfirm={confirmProposal}
         />
       </ScrollView>
-    </ScreenShell>
+    </SafeAreaView>
   );
 }

@@ -1,49 +1,53 @@
 /**
  * @file Grounded conversational Q&A screen ("Ask Khabri") scoped to user's watched portals.
  */
+import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Masthead } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { Header } from '@/components/Header';
+import { EmptyState } from '@/components/StateViews';
+import { Text } from '@/components/Text';
 import { AskComposer } from '@/features/changes/components/AskComposer';
 import { AskMessageBubble } from '@/features/changes/components/AskMessageBubble';
 import { AskScopeFilter } from '@/features/changes/components/AskScopeFilter';
 import { useAskKhabri } from '@/features/changes/hooks/useAskKhabri';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: theme.spacing.md,
+const createStyles = (theme) => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
   },
-  remainingText: {
-    ...typeScale.caption,
-    ...typeScale.tabular,
-    color: theme.colors.muted,
-    fontFamily: fonts.bodyBold,
+  body: {
+    flex: 1,
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.md,
   },
   list: {
     flex: 1,
   },
-  emptyCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
+  suggestionsScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+    paddingTop: theme.spacing.sm,
   },
-  emptyText: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
+  suggestionsRow: {
+    gap: theme.spacing.xs,
+    paddingRight: theme.spacing.md,
   },
 });
+
+const SUGGESTION_PROMPTS = [
+  'What changed this week?',
+  'Any upcoming deadlines?',
+  'Summarize high-impact notices',
+  'What documents do I need?',
+];
 
 /**
  * Renders scope filters, chat transcript with clickable citations, remaining quota, and composer.
@@ -54,6 +58,7 @@ export default function AskKhabriScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const styles = useStyles(createStyles);
+  const insets = useSafeAreaInsets();
 
   const {
     scope,
@@ -69,42 +74,78 @@ export default function AskKhabriScreen() {
   } = useAskKhabri();
 
   return (
-    <ScreenShell>
-      <View style={styles.headerRow}>
-        <NewspaperButton
-          size="sm"
-          variant="card"
-          icon="arrow-back"
-          label={t('common.back')}
-          onPress={() => router.back()}
-        />
-        <Text style={styles.remainingText}>{t('ask.remaining', { count: remaining })}</Text>
-      </View>
-
-      <Masthead title={t('ask.title')} subtitle={t('ask.subtitle')} />
-
-      <AskScopeFilter scope={scope} watches={watches} onSelect={setScope} />
-
-      <FlatList
-        data={messages}
-        keyExtractor={(m) => m.id}
-        style={styles.list}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => <AskMessageBubble item={item} />}
-        ListEmptyComponent={
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>{t('ask.empty')}</Text>
-          </View>
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <Header
+        title={t('ask.title')}
+        subtitle={t('ask.subtitle')}
+        leftAction={
+          <Button
+            variant="icon"
+            size="sm"
+            icon="arrow-back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/today'))}
+            accessibilityLabel={t('common.back')}
+          />
+        }
+        rightAction={
+          <Text variant="caption" color="inkMuted" weight="bold" tabular>
+            {t('ask.remaining', { count: remaining })}
+          </Text>
         }
       />
 
-      <AskComposer
-        question={question}
-        onChangeQuestion={setQuestion}
-        isSending={isSending}
-        error={error}
-        onSend={sendQuestion}
-      />
-    </ScreenShell>
+      <KeyboardAvoidingView
+        style={[styles.body, { paddingBottom: Math.max(insets.bottom, 12) }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <AskScopeFilter scope={scope} watches={watches} onSelect={setScope} />
+
+        <View style={styles.list}>
+          <FlashList
+            data={messages}
+            keyExtractor={(m) => m.id}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => <AskMessageBubble item={item} />}
+            ListEmptyComponent={
+              <EmptyState pose="thinking" title={t('ask.title')} description={t('ask.empty')} />
+            }
+            ListFooterComponent={
+              isSending ? (
+                <View style={{ paddingVertical: 12 }}>
+                  <Text variant="caption" color="inkMuted" weight="medium">
+                    {t('common.loading')}
+                  </Text>
+                </View>
+              ) : null
+            }
+          />
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.suggestionsScroll}
+          contentContainerStyle={styles.suggestionsRow}
+        >
+          {SUGGESTION_PROMPTS.map((prompt) => (
+            <Chip
+              key={prompt}
+              label={prompt}
+              icon="sparkles-outline"
+              disabled={isSending}
+              onPress={() => sendQuestion(prompt)}
+            />
+          ))}
+        </ScrollView>
+
+        <AskComposer
+          question={question}
+          onChangeQuestion={setQuestion}
+          isSending={isSending}
+          error={error}
+          onSend={() => sendQuestion()}
+        />
+      </KeyboardAvoidingView>
+    </View>
   );
 }

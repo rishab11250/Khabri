@@ -3,37 +3,35 @@
  */
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Masthead } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Button } from '@/components/Button';
+import { Header } from '@/components/Header';
+import { RowSkeleton } from '@/components/Skeleton';
+import { ErrorState } from '@/components/StateViews';
+import { Surface } from '@/components/Surface';
 import { CircleShareActions } from '@/features/circles/components/CircleShareActions';
 import { CircleWatchesAndMembers } from '@/features/circles/components/CircleWatchesAndMembers';
 import { useCircleDetail } from '@/features/circles/hooks/useCircleDetail';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  backWrap: {
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.md,
+const createStyles = (theme) => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
   },
-  emptyBox: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-  },
-  emptyText: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  scrollContent: {
+  body: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.md,
     paddingBottom: theme.spacing.xxl,
-    gap: theme.spacing.md,
+    gap: theme.spacing.lg,
+  },
+  skeletonWrap: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.md,
+    gap: theme.spacing.sm,
   },
 });
 
@@ -47,6 +45,8 @@ export default function CircleDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const styles = useStyles(createStyles);
+  const scrollY = useSharedValue(0);
+
   const {
     circle,
     userWatches,
@@ -64,32 +64,49 @@ export default function CircleDetailScreen() {
   } = useCircleDetail(id);
 
   return (
-    <ScreenShell>
-      <View style={styles.backWrap}>
-        <NewspaperButton
-          size="sm"
-          variant="card"
-          icon="arrow-back"
-          label={t('common.back')}
-          onPress={() => router.back()}
-        />
-      </View>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Header
+        eyebrow={circle ? `${circle.memberCount}/30` : undefined}
+        title={circle ? circle.name : t('circles.title')}
+        subtitle={circle ? t('circles.inviteCode', { code: circle.inviteCode }) : undefined}
+        scrollY={scrollY}
+        leftAction={
+          <Button
+            variant="icon"
+            size="sm"
+            icon="arrow-back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/circles'))}
+            accessibilityLabel={t('common.back')}
+          />
+        }
+      />
 
-      {isLoading || !circle ? (
-        <View style={styles.emptyBox}>
-          <Text style={styles.emptyText}>{queryError || t('common.loading')}</Text>
+      {isLoading ? (
+        <View style={styles.skeletonWrap}>
+          <Surface tone="surface" border="hairline" padding="md">
+            <RowSkeleton />
+            <RowSkeleton />
+          </Surface>
+        </View>
+      ) : !circle ? (
+        <View style={styles.skeletonWrap}>
+          <ErrorState
+            pose="alert"
+            title={t('circles.title')}
+            message={queryError || t('common.errorGeneric')}
+            retryLabel={t('common.back')}
+            onRetry={() => router.back()}
+          />
         </View>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+          onScroll={(event) => {
+            scrollY.value = event.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
+          contentContainerStyle={styles.body}
         >
-          <Masthead
-            title={circle.name}
-            subtitle={t('circles.inviteCode', { code: circle.inviteCode })}
-            eyebrowRight={`${circle.memberCount}/30`}
-          />
-
           <CircleShareActions
             t={t}
             copied={copied}
@@ -110,6 +127,6 @@ export default function CircleDetailScreen() {
           />
         </ScrollView>
       )}
-    </ScreenShell>
+    </SafeAreaView>
   );
 }

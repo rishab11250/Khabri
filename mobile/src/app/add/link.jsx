@@ -4,37 +4,31 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
-import { Masthead } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Header } from '@/components/Header';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { CheckedLinkCard } from '@/features/watches/components/CheckedLinkCard';
 import { useAddLink } from '@/features/watches/hooks/useAddLink';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  backWrap: {
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.md,
+const createStyles = (theme) => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  flex: {
+    flex: 1,
   },
   scrollContent: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xxl,
-  },
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-  },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
-    marginTop: theme.spacing.md,
+    gap: theme.spacing.md,
   },
 });
 
@@ -52,54 +46,74 @@ export default function AddLinkScreen() {
     useAddLink(paramUrl);
 
   return (
-    <ScreenShell>
-      <View style={styles.backWrap}>
-        <NewspaperButton
-          size="sm"
-          variant="card"
-          icon="arrow-back"
-          label={t('common.back')}
-          onPress={() => router.back()}
-        />
-      </View>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Header
+        title={t('add.linkTitle')}
+        leftAction={
+          <Button
+            variant="icon"
+            size="sm"
+            icon="arrow-back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/discover'))}
+            accessibilityLabel={t('common.back')}
+          />
+        }
+      />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <Masthead title={t('add.linkTitle')} />
-
-        <View style={styles.card}>
-          <Controller
-            control={control}
-            name="url"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <FormField
-                label={t('add.urlLabel')}
-                placeholder={t('add.urlPlaceholder')}
-                keyboardType="url"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                error={errors.url?.message}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+        >
+          <Surface tone="surface" border="hairline" padding="lg">
+            <View>
+              <Controller
+                control={control}
+                name="url"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <FormField
+                    label={t('add.urlLabel')}
+                    placeholder={t('add.urlPlaceholder')}
+                    keyboardType="url"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.url?.message}
+                  />
+                )}
               />
-            )}
+
+              <Button
+                variant="filled"
+                size="lg"
+                loading={isChecking}
+                disabled={isChecking}
+                icon="search-outline"
+                label={isChecking ? t('common.loading') : t('add.checkUrl')}
+                onPress={submitCheck}
+                fullWidth
+              />
+            </View>
+          </Surface>
+
+          {errMsg ? (
+            <Text variant="caption" color="primary" weight="medium">
+              {errMsg}
+            </Text>
+          ) : null}
+
+          <CheckedLinkCard
+            checked={checked}
+            t={t}
+            isConfirming={isConfirming}
+            onConfirm={confirmWatch}
           />
-
-          <NewspaperButton
-            disabled={isChecking}
-            icon="search-outline"
-            label={isChecking ? t('common.loading') : t('add.checkUrl')}
-            onPress={submitCheck}
-          />
-        </View>
-
-        {errMsg ? <Text style={styles.errorText}>{errMsg}</Text> : null}
-
-        <CheckedLinkCard
-          checked={checked}
-          t={t}
-          isConfirming={isConfirming}
-          onConfirm={confirmWatch}
-        />
-      </ScrollView>
-    </ScreenShell>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

@@ -4,30 +4,38 @@
 import { CameraView } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Masthead } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Button } from '@/components/Button';
+import { Header } from '@/components/Header';
+import { Kabootar } from '@/components/Kabootar';
+import { Text } from '@/components/Text';
 import { useAddPhoto } from '@/features/watches/hooks/useAddPhoto';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  backWrap: {
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.md,
+const createStyles = (theme) => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
+  body: {
+    flex: 1,
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.md,
+    paddingBottom: theme.spacing.lg,
+    gap: theme.spacing.md,
   },
   previewBox: {
     flex: 1,
-    borderColor: theme.colors.ruleSubtle,
+    borderColor: theme.colors.outlineStrong,
     borderWidth: theme.borders.hairline,
     borderRadius: theme.radii.lg,
-    backgroundColor: theme.colors.card,
+    borderCurve: 'continuous',
+    backgroundColor: theme.colors.surface,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: theme.spacing.md,
   },
   camera: {
     width: '100%',
@@ -38,21 +46,8 @@ const createStyles = (theme, fonts) => ({
     gap: theme.spacing.md,
     alignItems: 'center',
   },
-  permissionText: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
-    textAlign: 'center',
-  },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
-    marginBottom: theme.spacing.sm,
-  },
   actions: {
     gap: theme.spacing.sm,
-    paddingBottom: theme.spacing.lg,
   },
 });
 
@@ -69,53 +64,71 @@ export default function AddPhotoScreen() {
     useAddPhoto();
 
   return (
-    <ScreenShell>
-      <View style={styles.backWrap}>
-        <NewspaperButton
-          size="sm"
-          variant="card"
-          icon="arrow-back"
-          label={t('common.back')}
-          onPress={() => router.back()}
-        />
-      </View>
-
-      <Masthead title={t('add.photoTitle')} subtitle={t('add.photoSubtitle')} />
-
-      <View style={styles.previewBox}>
-        {permission?.granted ? (
-          <CameraView ref={cameraRef} style={styles.camera} facing="back" />
-        ) : (
-          <View style={styles.permissionBox}>
-            <Text style={styles.permissionText}>{t('add.cameraPermissionText')}</Text>
-            <NewspaperButton
-              icon="camera-outline"
-              label={t('add.allowCamera')}
-              onPress={requestPermission}
-            />
-          </View>
-        )}
-      </View>
-
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-      <View style={styles.actions}>
-        {permission?.granted ? (
-          <NewspaperButton
-            icon="camera"
-            disabled={busy}
-            label={busy ? t('add.scanningPhoto') : t('add.capturePhoto')}
-            onPress={capturePhoto}
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Header
+        title={t('add.photoTitle')}
+        subtitle={t('add.photoSubtitle')}
+        leftAction={
+          <Button
+            variant="icon"
+            size="sm"
+            icon="arrow-back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/discover'))}
+            accessibilityLabel={t('common.back')}
           />
+        }
+      />
+
+      <View style={styles.body}>
+        <View style={styles.previewBox}>
+          {permission?.granted ? (
+            <CameraView ref={cameraRef} style={styles.camera} facing="back" />
+          ) : (
+            <View style={styles.permissionBox}>
+              <Kabootar pose="thinking" size={76} />
+              <Text variant="body" color="ink" align="center">
+                {t('add.cameraPermissionText')}
+              </Text>
+              <Button
+                variant="tonal"
+                icon="camera-outline"
+                label={t('add.allowCamera')}
+                onPress={requestPermission}
+              />
+            </View>
+          )}
+        </View>
+
+        {error ? (
+          <Text variant="caption" color="primary" weight="medium">
+            {error}
+          </Text>
         ) : null}
-        <NewspaperButton
-          variant="card"
-          icon="images-outline"
-          disabled={busy}
-          label={t('add.pickGallery')}
-          onPress={pickFromGallery}
-        />
+
+        <View style={styles.actions}>
+          {permission?.granted ? (
+            <Button
+              variant="filled"
+              size="lg"
+              icon="camera"
+              loading={busy}
+              disabled={busy}
+              label={busy ? t('add.scanningPhoto') : t('add.capturePhoto')}
+              onPress={capturePhoto}
+              fullWidth
+            />
+          ) : null}
+          <Button
+            variant="tonal"
+            size="lg"
+            icon="images-outline"
+            disabled={busy}
+            label={t('add.pickGallery')}
+            onPress={pickFromGallery}
+            fullWidth
+          />
+        </View>
       </View>
-    </ScreenShell>
+    </SafeAreaView>
   );
 }

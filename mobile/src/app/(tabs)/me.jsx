@@ -1,34 +1,40 @@
 /**
- * @file Account and settings tab managing language, theme, digest schedule, quiet hours, and sign-out.
+ * @file Account and settings tab managing language, theme, digest schedule, accessibility toggles, and sign-out.
  */
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Masthead, SectionHeader } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Button } from '@/components/Button';
+import { Header, SectionHeader } from '@/components/Header';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { Surface } from '@/components/Surface';
+import { SwitchRow } from '@/components/SwitchRow';
+import { Text } from '@/components/Text';
 import { DigestSettingsSection } from '@/features/settings/components/DigestSettingsSection';
 import { ProfileSummaryCard } from '@/features/settings/components/ProfileSummaryCard';
-import { SegmentedOptionBar } from '@/features/settings/components/SegmentedOptionBar';
 import { SettingsNavList } from '@/features/settings/components/SettingsNavList';
 import { SETTINGS_LANGUAGES } from '@/features/settings/constants';
 import { useMeSettings } from '@/features/settings/hooks/useMeSettings';
-import { typeScale } from '@/theme/typography';
+import { sendTestLocalNotification } from '@/lib/push';
+import { useSettingsStore } from '@/store/settings';
 import { useStyles } from '@/theme/useStyles';
-import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
   scrollContent: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xxl,
+    gap: theme.spacing.lg,
   },
-  signOutWrap: {
-    marginBottom: theme.spacing.lg,
-  },
-  disclaimer: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
+  section: {
+    gap: theme.spacing.sm,
   },
 });
 
@@ -40,8 +46,17 @@ const createStyles = (theme, fonts) => ({
 export default function MeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const theme = useTheme();
   const styles = useStyles(createStyles);
+  const scrollY = useSharedValue(0);
+  const scrollHandler = useAnimatedScrollHandler((event) => {
+    scrollY.value = event.contentOffset.y;
+  });
+
+  const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled);
+  const setHapticsEnabled = useSettingsStore((s) => s.setHapticsEnabled);
+  const reduceMotion = useSettingsStore((s) => s.reduceMotion);
+  const setReduceMotion = useSettingsStore((s) => s.setReduceMotion);
+
   const {
     session,
     profile,
@@ -62,10 +77,15 @@ export default function MeScreen() {
   } = useMeSettings();
 
   return (
-    <ScreenShell>
-      <Masthead title={t('me.title')} />
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Header title={t('me.title')} scrollY={scrollY} />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <Animated.ScrollView
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         {session ? (
           <ProfileSummaryCard
             profile={profile}
@@ -75,21 +95,25 @@ export default function MeScreen() {
           />
         ) : null}
 
-        <SectionHeader label={t('me.language')} />
-        <SegmentedOptionBar
-          options={SETTINGS_LANGUAGES.map((item) => ({ key: item.code, label: item.label }))}
-          value={language}
-          onSelect={handleLanguageChange}
-          marginBottom={theme.spacing.xl}
-        />
+        <View style={styles.section}>
+          <SectionHeader title={t('me.language')} />
+          <SegmentedControl
+            options={SETTINGS_LANGUAGES.map((item) => ({ value: item.code, label: item.label }))}
+            value={language}
+            onChange={handleLanguageChange}
+            accessibilityLabel={t('me.language')}
+          />
+        </View>
 
-        <SectionHeader label={t('me.theme')} />
-        <SegmentedOptionBar
-          options={themeOptions}
-          value={themePreference}
-          onSelect={setThemePreference}
-          marginBottom={theme.spacing.xl}
-        />
+        <View style={styles.section}>
+          <SectionHeader title={t('me.theme')} />
+          <SegmentedControl
+            options={themeOptions.map((item) => ({ value: item.key, label: item.label }))}
+            value={themePreference}
+            onChange={setThemePreference}
+            accessibilityLabel={t('me.theme')}
+          />
+        </View>
 
         <DigestSettingsSection
           t={t}
@@ -100,20 +124,46 @@ export default function MeScreen() {
           onToggleBypassUrgent={handleToggleBypassUrgent}
         />
 
+        <Surface tone="surface" border="hairline" padding="none">
+          <SwitchRow
+            label={t('me.hapticFeedback')}
+            icon="pulse-outline"
+            value={hapticsEnabled}
+            onValueChange={setHapticsEnabled}
+          />
+          <SwitchRow
+            label={t('me.reduceMotion')}
+            icon="speedometer-outline"
+            value={reduceMotion}
+            onValueChange={setReduceMotion}
+            divider={false}
+          />
+        </Surface>
+
+        <Button
+          variant="tonal"
+          icon="notifications-outline"
+          label="Send test notification"
+          onPress={() => sendTestLocalNotification().catch(() => {})}
+          fullWidth
+        />
+
         <SettingsNavList items={navItems} onNavigate={(route) => router.push(route)} />
 
         {session ? (
-          <View style={styles.signOutWrap}>
-            <NewspaperButton
-              icon="log-out-outline"
-              label={t('auth.signOut')}
-              onPress={handleSignOut}
-            />
-          </View>
+          <Button
+            variant="outlined"
+            icon="log-out-outline"
+            label={t('auth.signOut')}
+            onPress={handleSignOut}
+            fullWidth
+          />
         ) : null}
 
-        <Text style={styles.disclaimer}>{t('app.unofficialDisclaimer')}</Text>
-      </ScrollView>
-    </ScreenShell>
+        <Text variant="caption" color="inkMuted">
+          {t('app.unofficialDisclaimer')}
+        </Text>
+      </Animated.ScrollView>
+    </SafeAreaView>
   );
 }

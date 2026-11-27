@@ -3,20 +3,24 @@
  */
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { ScreenShell } from '@/components/ScreenShell';
+import { Button } from '@/components/Button';
+import { Header } from '@/components/Header';
 import { AboutContent } from '@/features/settings/components/AboutContent';
 import { useStyles } from '@/theme/useStyles';
 
 const createStyles = (theme) => ({
-  backWrap: {
-    alignItems: 'flex-start',
-    marginBottom: theme.spacing.md,
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
   },
   scrollContent: {
+    paddingHorizontal: theme.spacing.screen,
+    paddingTop: theme.spacing.md,
     paddingBottom: theme.spacing.xxl,
+    gap: theme.spacing.lg,
   },
 });
 
@@ -31,26 +35,32 @@ export default function AboutScreen() {
   const styles = useStyles(createStyles);
 
   return (
-    <ScreenShell>
-      <View style={styles.backWrap}>
-        <NewspaperButton
-          size="sm"
-          variant="card"
-          icon="arrow-back"
-          label={t('common.back')}
-          onPress={() => router.back()}
-        />
-      </View>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Header
+        title={t('about.title')}
+        leftAction={
+          <Button
+            variant="icon"
+            size="sm"
+            icon="arrow-back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/me'))}
+            accessibilityLabel={t('common.back')}
+          />
+        }
+      />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <AboutContent t={t} />
 
-        <NewspaperButton
+        <Button
+          variant="filled"
+          size="lg"
           icon="compass-outline"
           label={t('about.viewCatalog')}
           onPress={() => router.push('/(tabs)/discover')}
+          fullWidth
         />
       </ScrollView>
-    </ScreenShell>
+    </SafeAreaView>
   );
 }

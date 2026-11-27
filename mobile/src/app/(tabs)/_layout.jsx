@@ -1,63 +1,21 @@
 /**
- * @file Bottom tab navigator configuring the 5 primary screens with safe-area padding.
+ * @file Bottom tab navigator mounting the custom warm-paper TabBar across the 5 primary screens.
  */
-import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
-import { useMemo } from 'react';
+import { Tabs, useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useStyles } from '@/theme/useStyles';
-import { useTheme } from '@/theme/useTheme';
+import { TabBar } from '@/components/TabBar';
 
-const TAB_ICONS = {
-  today: ['newspaper', 'newspaper-outline'],
-  watching: ['eye', 'eye-outline'],
-  deadlines: ['calendar', 'calendar-outline'],
-  discover: ['compass', 'compass-outline'],
-  me: ['person', 'person-outline'],
+const TAB_META = {
+  today: { labelKey: 'tabs.today', icon: 'newspaper-outline', activeIcon: 'newspaper' },
+  watching: { labelKey: 'tabs.watching', icon: 'eye-outline', activeIcon: 'eye' },
+  deadlines: { labelKey: 'tabs.deadlines', icon: 'calendar-outline', activeIcon: 'calendar' },
+  discover: { labelKey: 'tabs.discover', icon: 'compass-outline', activeIcon: 'compass' },
+  me: { labelKey: 'tabs.me', icon: 'person-outline', activeIcon: 'person' },
 };
 
-const createStyles = (theme, fonts) => ({
-  iconPill: {
-    width: 52,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconPillFocused: {
-    backgroundColor: theme.colors.accentSoft,
-  },
-  tabBar: {
-    backgroundColor: theme.colors.card,
-    borderTopColor: theme.colors.ruleSubtle,
-    borderTopWidth: theme.borders.hairline,
-    paddingTop: 6,
-    elevation: 0,
-  },
-  tabBarIcon: {
-    width: 56,
-    height: 32,
-    marginBottom: 2,
-  },
-  tabBarLabel: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 12,
-  },
-});
-
-function TabIcon({ name, color, focused }) {
-  const styles = useStyles(createStyles);
-  const [activeIcon, inactiveIcon] = TAB_ICONS[name] || TAB_ICONS.me;
-  return (
-    <View style={[styles.iconPill, focused && styles.iconPillFocused]}>
-      <Ionicons name={focused ? activeIcon : inactiveIcon} size={21} color={color} />
-    </View>
-  );
-}
+const SCREEN_OPTIONS = { headerShown: false };
 
 /**
  * Configures the Today, Watching, Deadlines, Discover, and Me bottom tabs.
@@ -66,68 +24,55 @@ function TabIcon({ name, color, focused }) {
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const styles = useStyles(createStyles);
-  const insets = useSafeAreaInsets();
-  const bottomPad = Math.max(insets.bottom, 12);
+  const router = useRouter();
 
-  const screenOptions = useMemo(
-    () => ({
-      headerShown: false,
-      tabBarActiveTintColor: theme.colors.accent,
-      tabBarInactiveTintColor: theme.colors.muted,
-      tabBarStyle: [styles.tabBar, { height: 60 + bottomPad, paddingBottom: bottomPad }],
-      tabBarIconStyle: styles.tabBarIcon,
-      tabBarLabelStyle: styles.tabBarLabel,
-    }),
-    [bottomPad, styles, theme.colors.accent, theme.colors.muted],
+  const renderTabBar = useCallback(
+    ({ state, navigation }) => {
+      const items = state.routes.map((route) => {
+        const meta = TAB_META[route.name] || TAB_META.me;
+        return {
+          key: route.name,
+          label: t(meta.labelKey),
+          icon: meta.icon,
+          activeIcon: meta.activeIcon,
+        };
+      });
+      const activeKey = state.routes[state.index]?.name || 'today';
+
+      return (
+        <TabBar
+          items={items}
+          activeKey={activeKey}
+          includeBottomInset
+          onSelect={(key) => {
+            if (navigation?.emit) {
+              const target = state.routes.find((r) => r.name === key);
+              if (!target) return;
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: target.key,
+                canPreventDefault: true,
+              });
+              if (!event.defaultPrevented) {
+                navigation.navigate(target.name);
+              }
+              return;
+            }
+            router.navigate(`/(tabs)/${key}`);
+          }}
+        />
+      );
+    },
+    [router, t],
   );
 
   return (
-    <Tabs screenOptions={screenOptions}>
-      <Tabs.Screen
-        name="today"
-        options={{
-          title: t('tabs.today'),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="today" color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="watching"
-        options={{
-          title: t('tabs.watching'),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="watching" color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="deadlines"
-        options={{
-          title: t('tabs.deadlines'),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="deadlines" color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="discover"
-        options={{
-          title: t('tabs.discover'),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="discover" color={color} focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="me"
-        options={{
-          title: t('tabs.me'),
-          tabBarIcon: ({ color, focused }) => <TabIcon name="me" color={color} focused={focused} />,
-        }}
-      />
+    <Tabs screenOptions={SCREEN_OPTIONS} tabBar={renderTabBar}>
+      <Tabs.Screen name="today" options={{ title: t('tabs.today') }} />
+      <Tabs.Screen name="watching" options={{ title: t('tabs.watching') }} />
+      <Tabs.Screen name="deadlines" options={{ title: t('tabs.deadlines') }} />
+      <Tabs.Screen name="discover" options={{ title: t('tabs.discover') }} />
+      <Tabs.Screen name="me" options={{ title: t('tabs.me') }} />
     </Tabs>
   );
 }

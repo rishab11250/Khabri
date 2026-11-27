@@ -1,11 +1,11 @@
 /**
- * @file Account registration screen with password-strength validation and language switcher.
+ * @file Account registration screen with password-strength validation and keyboard-aware layout.
  */
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { Button } from '@/components/Button';
 import { ScreenShell } from '@/components/ScreenShell';
 import { AuthHeader } from '@/features/settings/components/AuthHeader';
 import { SignUpFormCard } from '@/features/settings/components/SignUpFormCard';
@@ -13,12 +13,13 @@ import { useAuthSignUp } from '@/features/settings/hooks/useAuthSignUp';
 import { useStyles } from '@/theme/useStyles';
 
 const createStyles = (theme) => ({
+  flex: {
+    flex: 1,
+  },
   scrollContent: {
     paddingBottom: theme.spacing.xxl,
     paddingTop: theme.spacing.md,
-  },
-  switchWrap: {
-    marginTop: theme.spacing.lg,
+    gap: theme.spacing.lg,
   },
 });
 
@@ -45,27 +46,34 @@ export default function SignUpScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <AuthHeader language={language} onSelectLanguage={setLanguage} t={t} />
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+        >
+          <AuthHeader language={language} onSelectLanguage={setLanguage} t={t} />
 
-        <SignUpFormCard
-          control={control}
-          errors={errors}
-          isSubmitting={isSubmitting}
-          passwordValue={passwordValue}
-          strength={strength}
-          submitError={submitError}
-          notice={notice}
-          onSubmit={submitSignUp}
-          t={t}
-        />
+          <SignUpFormCard
+            control={control}
+            errors={errors}
+            isSubmitting={isSubmitting}
+            passwordValue={passwordValue}
+            strength={strength}
+            submitError={submitError}
+            notice={notice}
+            onSubmit={submitSignUp}
+            t={t}
+          />
 
-        <View style={styles.switchWrap}>
           <Link href="/(auth)/sign-in" asChild>
-            <NewspaperButton label={t('auth.switchToSignIn')} variant="card" />
+            <Button label={t('auth.switchToSignIn')} variant="tonal" fullWidth />
           </Link>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenShell>
   );
 }

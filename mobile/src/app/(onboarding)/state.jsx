@@ -3,69 +3,52 @@
  */
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { Button } from '@/components/Button';
+import { ProgressSteps } from '@/components/ProgressSteps';
 import { ScreenShell } from '@/components/ScreenShell';
-import { StepBar } from '@/components/StepBar';
+import { SearchField } from '@/components/SearchField';
+import { Card } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { INDIAN_STATES } from '@/constants/india';
 import { useOnboardingState } from '@/features/settings/hooks/useOnboarding';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  title: {
-    ...typeScale.masthead,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
-  },
-  subtitle: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-    marginTop: theme.spacing.xs,
+const createStyles = (theme) => ({
+  header: {
+    marginTop: theme.spacing.lg,
+    gap: theme.spacing.xs,
     marginBottom: theme.spacing.md,
   },
-  statusText: {
-    ...typeScale.caption,
-    color: theme.colors.neel,
-    fontFamily: fonts.bodyMedium,
-    marginTop: theme.spacing.sm,
+  controls: {
+    gap: theme.spacing.sm,
   },
   list: {
     flex: 1,
     marginVertical: theme.spacing.md,
   },
-  stateItem: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.sm,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.md,
-    marginBottom: theme.spacing.xs,
+  listContent: {
+    gap: theme.spacing.xs,
+    paddingBottom: theme.spacing.sm,
+  },
+  stateRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 50,
+    gap: theme.spacing.md,
   },
-  stateItemActive: {
-    borderColor: theme.colors.accent,
-    borderWidth: theme.borders.double,
-  },
-  stateText: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
-  },
-  stateTextActive: {
-    fontFamily: fonts.bodyBold,
+  stateName: {
+    flex: 1,
+    flexShrink: 1,
   },
   actions: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
+    paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.lg,
   },
   backWrap: {
@@ -77,7 +60,7 @@ const createStyles = (theme, fonts) => ({
 });
 
 /**
- * Renders the Indian states list with location-detection shortcut.
+ * Renders the Indian states list with location-detection shortcut and quick filter.
  *
  * @returns {JSX.Element} Onboarding state screen.
  */
@@ -86,62 +69,99 @@ export default function OnboardingStateScreen() {
   const router = useRouter();
   const theme = useTheme();
   const styles = useStyles(createStyles);
+  const [query, setQuery] = useState('');
   const { selectedState, selectState, detecting, statusMessage, detectLocation, handleContinue } =
     useOnboardingState();
 
+  const filteredStates = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return INDIAN_STATES;
+    return INDIAN_STATES.filter((st) => st.toLowerCase().includes(q));
+  }, [query]);
+
   return (
     <ScreenShell>
-      <StepBar step={2} />
+      <ProgressSteps totalSteps={4} currentStep={2} label="2 / 4" />
 
-      <Text style={styles.title}>{t('onboarding.stateTitle')}</Text>
-      <Text style={styles.subtitle}>{t('onboarding.stateSubtitle')}</Text>
+      <View style={styles.header}>
+        <Text variant="headlineLg" color="ink">
+          {t('onboarding.stateTitle')}
+        </Text>
+        <Text variant="body" color="inkMuted">
+          {t('onboarding.stateSubtitle')}
+        </Text>
+      </View>
 
-      <NewspaperButton
-        variant="card"
-        icon="locate-outline"
-        disabled={detecting}
-        label={detecting ? t('onboarding.detectingLocation') : t('onboarding.detectLocation')}
-        onPress={detectLocation}
-      />
-
-      {statusMessage ? <Text style={styles.statusText}>{statusMessage}</Text> : null}
+      <View style={styles.controls}>
+        <Button
+          variant="tonal"
+          icon="locate-outline"
+          loading={detecting}
+          disabled={detecting}
+          label={detecting ? t('onboarding.detectingLocation') : t('onboarding.detectLocation')}
+          onPress={detectLocation}
+          fullWidth
+        />
+        {statusMessage ? (
+          <Text variant="caption" color="secondary" weight="medium">
+            {statusMessage}
+          </Text>
+        ) : null}
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('onboarding.allIndia')}
+        />
+      </View>
 
       <FlatList
-        data={INDIAN_STATES}
+        data={filteredStates}
         keyExtractor={(item) => item}
         showsVerticalScrollIndicator={false}
         style={styles.list}
+        contentContainerStyle={styles.listContent}
         renderItem={({ item }) => {
           const active = selectedState === item;
+          const label = item === 'All India' ? t('onboarding.allIndia') : item;
           return (
-            <Pressable
-              accessibilityRole="button"
+            <Card
+              tone={active ? 'primaryContainer' : 'surface'}
+              border={active ? 'primary' : 'hairline'}
+              padding="sm"
               onPress={() => selectState(item)}
-              style={[styles.stateItem, active && styles.stateItemActive]}
+              accessibilityLabel={label}
             >
-              <Text style={[styles.stateText, active && styles.stateTextActive]}>
-                {item === 'All India' ? t('onboarding.allIndia') : item}
-              </Text>
-              <Ionicons
-                name={active ? 'checkmark-circle' : 'ellipse-outline'}
-                size={20}
-                color={active ? theme.colors.accent : theme.colors.muted}
-              />
-            </Pressable>
+              <View style={styles.stateRow}>
+                <Text
+                  variant="body"
+                  color="ink"
+                  weight={active ? 'bold' : 'regular'}
+                  style={styles.stateName}
+                >
+                  {label}
+                </Text>
+                <Ionicons
+                  name={active ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={20}
+                  color={active ? theme.colors.primary : theme.colors.inkMuted}
+                />
+              </View>
+            </Card>
           );
         }}
       />
 
       <View style={styles.actions}>
         <View style={styles.backWrap}>
-          <NewspaperButton
-            variant="secondary"
+          <Button
+            variant="outlined"
             label={t('common.back')}
-            onPress={() => router.back()}
+            onPress={() => router.replace('/(onboarding)/language')}
+            fullWidth
           />
         </View>
         <View style={styles.continueWrap}>
-          <NewspaperButton label={t('common.continue')} onPress={handleContinue} />
+          <Button variant="filled" label={t('common.continue')} onPress={handleContinue} fullWidth />
         </View>
       </View>
     </ScreenShell>

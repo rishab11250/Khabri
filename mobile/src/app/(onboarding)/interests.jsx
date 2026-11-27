@@ -4,81 +4,67 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { Button } from '@/components/Button';
+import { ProgressSteps } from '@/components/ProgressSteps';
 import { ScreenShell } from '@/components/ScreenShell';
-import { StepBar } from '@/components/StepBar';
+import { Card } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { INTEREST_CATEGORIES } from '@/constants/india';
 import { INTEREST_CATEGORY_ICONS } from '@/features/settings/constants';
 import { useOnboardingInterests } from '@/features/settings/hooks/useOnboarding';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  title: {
-    ...typeScale.masthead,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
-  },
-  subtitle: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-    marginTop: theme.spacing.xs,
-    marginBottom: theme.spacing.lg,
+const createStyles = (theme) => ({
+  header: {
+    marginTop: theme.spacing.lg,
+    gap: theme.spacing.xs,
+    marginBottom: theme.spacing.md,
   },
   scroll: {
     flex: 1,
   },
   list: {
     gap: theme.spacing.sm,
+    paddingBottom: theme.spacing.md,
   },
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
+  cardRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: theme.spacing.md,
   },
-  cardActive: {
-    borderColor: theme.colors.accent,
-    borderWidth: theme.borders.double,
-  },
-  cardRow: {
+  leftRow: {
+    flex: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.md,
   },
   iconBadge: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: theme.radii.sm,
-    backgroundColor: theme.colors.surfaceAlt,
+    backgroundColor: theme.colors.surfaceVariant,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBadgeActive: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: theme.colors.primary,
   },
-  cardLabel: {
-    ...typeScale.section,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
+  labelText: {
+    flex: 1,
+    flexShrink: 1,
   },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
+  errorWrap: {
     marginBottom: theme.spacing.sm,
   },
   actions: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
+    paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.lg,
   },
   backWrap: {
@@ -103,56 +89,70 @@ export default function OnboardingInterestsScreen() {
 
   return (
     <ScreenShell>
-      <StepBar step={3} />
+      <ProgressSteps totalSteps={4} currentStep={3} label="3 / 4" />
 
-      <Text style={styles.title}>{t('onboarding.interestsTitle')}</Text>
-      <Text style={styles.subtitle}>{t('onboarding.interestsSubtitle')}</Text>
+      <View style={styles.header}>
+        <Text variant="headlineLg" color="ink">
+          {t('onboarding.interestsTitle')}
+        </Text>
+        <Text variant="body" color="inkMuted">
+          {t('onboarding.interestsSubtitle')}
+        </Text>
+      </View>
 
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.list}>
           {INTEREST_CATEGORIES.map((cat) => {
             const active = selected.includes(cat);
+            const catLabel = t(`onboarding.categories.${cat}`);
             return (
-              <Pressable
+              <Card
                 key={cat}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: active }}
+                tone={active ? 'primaryContainer' : 'surface'}
+                border={active ? 'primary' : 'hairline'}
+                padding="md"
                 onPress={() => toggle(cat)}
-                style={[styles.card, active && styles.cardActive]}
+                accessibilityLabel={catLabel}
               >
                 <View style={styles.cardRow}>
-                  <View style={[styles.iconBadge, active && styles.iconBadgeActive]}>
-                    <Ionicons
-                      name={INTEREST_CATEGORY_ICONS[cat] || 'bookmark-outline'}
-                      size={20}
-                      color={active ? theme.colors.onAccent : theme.colors.ink}
-                    />
+                  <View style={styles.leftRow}>
+                    <View style={[styles.iconBadge, active && styles.iconBadgeActive]}>
+                      <Ionicons
+                        name={INTEREST_CATEGORY_ICONS[cat] || 'bookmark-outline'}
+                        size={20}
+                        color={active ? theme.colors.onPrimary : theme.colors.ink}
+                      />
+                    </View>
+                    <Text variant="bodyLg" color="ink" weight="bold" style={styles.labelText}>
+                      {catLabel}
+                    </Text>
                   </View>
-                  <Text style={styles.cardLabel}>{t(`onboarding.categories.${cat}`)}</Text>
+                  <Ionicons
+                    name={active ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={22}
+                    color={active ? theme.colors.primary : theme.colors.inkMuted}
+                  />
                 </View>
-                <Ionicons
-                  name={active ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={22}
-                  color={active ? theme.colors.accent : theme.colors.muted}
-                />
-              </Pressable>
+              </Card>
             );
           })}
         </View>
       </ScrollView>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? (
+        <View style={styles.errorWrap}>
+          <Text variant="caption" color="primary" weight="medium">
+            {error}
+          </Text>
+        </View>
+      ) : null}
 
       <View style={styles.actions}>
         <View style={styles.backWrap}>
-          <NewspaperButton
-            variant="secondary"
-            label={t('common.back')}
-            onPress={() => router.back()}
-          />
+          <Button variant="outlined" label={t('common.back')} onPress={() => router.back()} fullWidth />
         </View>
         <View style={styles.continueWrap}>
-          <NewspaperButton label={t('common.continue')} onPress={handleContinue} />
+          <Button variant="filled" label={t('common.continue')} onPress={handleContinue} fullWidth />
         </View>
       </View>
     </ScreenShell>

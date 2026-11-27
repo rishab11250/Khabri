@@ -3,86 +3,53 @@
  */
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Kabootar } from '@/components/Kabootar';
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { ProgressSteps } from '@/components/ProgressSteps';
 import { ScreenShell } from '@/components/ScreenShell';
-import { StepBar } from '@/components/StepBar';
+import { Card } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { ONBOARDING_LANGUAGES } from '@/features/settings/constants';
 import { useOnboardingLanguage } from '@/features/settings/hooks/useOnboarding';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginTop: theme.spacing.lg,
     marginBottom: theme.spacing.md,
+    gap: theme.spacing.md,
   },
   headerCopy: {
     flex: 1,
-  },
-  title: {
-    ...typeScale.masthead,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
-  },
-  subtitle: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-    marginTop: theme.spacing.xs,
-  },
-  mascotBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: theme.colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: theme.spacing.md,
+    flexShrink: 1,
+    gap: theme.spacing.xs,
   },
   list: {
     gap: theme.spacing.md,
-    flex: 1,
-    marginTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.lg,
   },
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
+  scroll: {
+    flex: 1,
+  },
+  cardRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  cardActive: {
-    borderColor: theme.colors.accent,
-    borderWidth: theme.borders.double,
-  },
-  cardPressed: {
-    opacity: 0.9,
+    gap: theme.spacing.md,
   },
   cardCopy: {
     flex: 1,
-    paddingRight: theme.spacing.md,
-  },
-  cardTitle: {
-    ...typeScale.leadTitle,
-    color: theme.colors.ink,
-    fontFamily: fonts.headlineSemi,
-  },
-  cardSubtitle: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-    marginTop: 4,
+    flexShrink: 1,
+    gap: theme.spacing.xs,
   },
   footer: {
+    paddingTop: theme.spacing.md,
     paddingBottom: theme.spacing.lg,
   },
 });
@@ -100,48 +67,56 @@ export default function OnboardingLanguageScreen() {
 
   return (
     <ScreenShell>
-      <StepBar step={1} />
+      <ProgressSteps totalSteps={4} currentStep={1} label="1 / 4" />
 
       <View style={styles.headerRow}>
         <View style={styles.headerCopy}>
-          <Text style={styles.title}>{t('onboarding.languageTitle')}</Text>
-          <Text style={styles.subtitle}>{t('onboarding.languageSubtitle')}</Text>
+          <Text variant="headlineLg" color="ink">
+            {t('onboarding.languageTitle')}
+          </Text>
+          <Text variant="body" color="inkMuted">
+            {t('onboarding.languageSubtitle')}
+          </Text>
         </View>
-        <View style={styles.mascotBadge}>
-          <Kabootar size={42} flap />
-        </View>
+        <Kabootar pose="perched" size={64} />
       </View>
 
-      <View style={styles.list}>
-        {ONBOARDING_LANGUAGES.map((item) => {
-          const active = selected === item.code;
-          return (
-            <Pressable
-              key={item.code}
-              accessibilityRole="button"
-              onPress={() => choose(item.code)}
-              style={({ pressed }) => [
-                styles.card,
-                active && styles.cardActive,
-                pressed && styles.cardPressed,
-              ]}
-            >
-              <View style={styles.cardCopy}>
-                <Text style={styles.cardTitle}>{item.title}</Text>
-                <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
-              </View>
-              <Ionicons
-                name={active ? 'checkmark-circle' : 'ellipse-outline'}
-                size={24}
-                color={active ? theme.colors.accent : theme.colors.muted}
-              />
-            </Pressable>
-          );
-        })}
-      </View>
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={styles.list}>
+          {ONBOARDING_LANGUAGES.map((item) => {
+            const active = selected === item.code;
+            return (
+              <Card
+                key={item.code}
+                tone={active ? 'primaryContainer' : 'surface'}
+                border={active ? 'primary' : 'hairline'}
+                padding="md"
+                onPress={() => choose(item.code)}
+                accessibilityLabel={item.title}
+              >
+                <View style={styles.cardRow}>
+                  <View style={styles.cardCopy}>
+                    <Text variant="title" color="ink">
+                      {item.title}
+                    </Text>
+                    <Text variant="caption" color="inkMuted">
+                      {item.subtitle}
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name={active ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={24}
+                    color={active ? theme.colors.primary : theme.colors.inkMuted}
+                  />
+                </View>
+              </Card>
+            );
+          })}
+        </View>
+      </ScrollView>
 
       <View style={styles.footer}>
-        <NewspaperButton label={t('common.continue')} onPress={handleContinue} />
+        <Button label={t('common.continue')} onPress={handleContinue} variant="filled" size="lg" fullWidth />
       </View>
     </ScreenShell>
   );

@@ -1,49 +1,55 @@
 /**
- * @file Onboarding Step 4 screen requesting push notification permission and completing setup.
+ * @file Onboarding Step 4 screen explaining notification value before requesting permission and completing setup.
  */
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { Button } from '@/components/Button';
+import { Kabootar } from '@/components/Kabootar';
+import { ProgressSteps } from '@/components/ProgressSteps';
 import { ScreenShell } from '@/components/ScreenShell';
-import { StepBar } from '@/components/StepBar';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useOnboardingPermissions } from '@/features/settings/hooks/useOnboarding';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   content: {
     flex: 1,
     justifyContent: 'center',
     gap: theme.spacing.lg,
   },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+  },
   iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: theme.colors.accentSoft,
+    width: 64,
+    height: 64,
+    borderRadius: theme.radii.pill,
+    backgroundColor: theme.colors.primaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
   },
   copyWrap: {
+    gap: theme.spacing.xs,
+  },
+  whyList: {
     gap: theme.spacing.sm,
   },
-  title: {
-    ...typeScale.masthead,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
+  whyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
   },
-  subtitle: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
+  whyText: {
+    flex: 1,
+    flexShrink: 1,
   },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
+  errorWrap: {
     marginBottom: theme.spacing.md,
   },
   actions: {
@@ -53,7 +59,7 @@ const createStyles = (theme, fonts) => ({
 });
 
 /**
- * Requests optional notification opt-in and persists onboarding completion.
+ * Explains why Khabri asks for notifications, prompts OS opt-in, and persists onboarding completion.
  *
  * @returns {JSX.Element} Onboarding permissions screen.
  */
@@ -65,30 +71,66 @@ export default function OnboardingPermissionsScreen() {
 
   return (
     <ScreenShell>
-      <StepBar step={4} />
+      <ProgressSteps totalSteps={4} currentStep={4} label="4 / 4" />
 
       <View style={styles.content}>
-        <View style={styles.iconCircle}>
-          <Ionicons name="notifications-outline" size={34} color={theme.colors.accent} />
+        <View style={styles.heroRow}>
+          <View style={styles.iconCircle}>
+            <Ionicons name="notifications-outline" size={30} color={theme.colors.primary} />
+          </View>
+          <Kabootar pose="alert" size={72} />
         </View>
 
         <View style={styles.copyWrap}>
-          <Text style={styles.title}>{t('onboarding.permissionsTitle')}</Text>
-          <Text style={styles.subtitle}>{t('onboarding.permissionsSubtitle')}</Text>
+          <Text variant="headlineLg" color="ink">
+            {t('onboarding.permissionsTitle')}
+          </Text>
+          <Text variant="body" color="inkMuted">
+            {t('onboarding.permissionsSubtitle')}
+          </Text>
         </View>
+
+        <Surface tone="surfaceVariant" border="hairline" padding="md">
+          <View style={styles.whyList}>
+            <View style={styles.whyRow}>
+              <Ionicons name="alarm-outline" size={18} color={theme.colors.primary} />
+              <Text variant="label" color="ink" style={styles.whyText}>
+                {t('deadlines.remindersActive')}
+              </Text>
+            </View>
+            <View style={styles.whyRow}>
+              <Ionicons name="moon-outline" size={18} color={theme.colors.secondary} />
+              <Text variant="label" color="ink" style={styles.whyText}>
+                {t('me.quietHoursTitle')}
+              </Text>
+            </View>
+          </View>
+        </Surface>
       </View>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? (
+        <View style={styles.errorWrap}>
+          <Text variant="caption" color="primary" weight="medium">
+            {error}
+          </Text>
+        </View>
+      ) : null}
 
       <View style={styles.actions}>
-        <NewspaperButton
+        <Button
+          variant="filled"
+          size="lg"
+          fullWidth
+          loading={saving}
           disabled={saving}
           icon="notifications-outline"
           label={saving ? t('onboarding.savingProfile') : t('onboarding.enableNotifications')}
           onPress={() => completeOnboarding(true)}
         />
-        <NewspaperButton
-          variant="secondary"
+        <Button
+          variant="outlined"
+          size="md"
+          fullWidth
           disabled={saving}
           label={t('onboarding.skipNotifications')}
           onPress={() => completeOnboarding(false)}

@@ -1,42 +1,31 @@
 /**
- * @file Email/password sign-in screen with Supabase configuration warning and language toggle.
+ * @file Email/password sign-in screen with Supabase configuration warning and keyboard-aware layout.
  */
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { Button } from '@/components/Button';
 import { ScreenShell } from '@/components/ScreenShell';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { AuthHeader } from '@/features/settings/components/AuthHeader';
 import { SignInFormCard } from '@/features/settings/components/SignInFormCard';
 import { useAuthSignIn } from '@/features/settings/hooks/useAuthSignIn';
 import { isSupabaseConfigured } from '@/lib/env';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
+  flex: {
+    flex: 1,
+  },
   scrollContent: {
     paddingBottom: theme.spacing.xxl,
     paddingTop: theme.spacing.md,
+    gap: theme.spacing.lg,
   },
-  setupBanner: {
-    backgroundColor: theme.colors.haldiSoft,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.lg,
-  },
-  setupTitle: {
-    ...typeScale.body,
-    color: theme.colors.haldi,
-    fontFamily: fonts.bodyBold,
-  },
-  setupBody: {
-    ...typeScale.caption,
-    color: theme.colors.haldi,
-    fontFamily: fonts.body,
-  },
-  switchWrap: {
-    marginTop: theme.spacing.lg,
+  bannerCopy: {
+    gap: theme.spacing.xs,
   },
 });
 
@@ -53,31 +42,44 @@ export default function SignInScreen() {
 
   return (
     <ScreenShell>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <AuthHeader language={language} onSelectLanguage={setLanguage} t={t} />
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+        >
+          <AuthHeader language={language} onSelectLanguage={setLanguage} t={t} />
 
-        {!isSupabaseConfigured ? (
-          <View style={styles.setupBanner}>
-            <Text style={styles.setupTitle}>{t('common.setupMissingTitle')}</Text>
-            <Text style={styles.setupBody}>{t('common.setupMissingBody')}</Text>
-          </View>
-        ) : null}
+          {!isSupabaseConfigured ? (
+            <Surface tone="warningContainer" border="hairline" padding="md">
+              <View style={styles.bannerCopy}>
+                <Text variant="body" color="warning" weight="bold">
+                  {t('common.setupMissingTitle')}
+                </Text>
+                <Text variant="caption" color="warning">
+                  {t('common.setupMissingBody')}
+                </Text>
+              </View>
+            </Surface>
+          ) : null}
 
-        <SignInFormCard
-          control={control}
-          errors={errors}
-          isSubmitting={isSubmitting}
-          submitError={submitError}
-          onSubmit={submitSignIn}
-          t={t}
-        />
+          <SignInFormCard
+            control={control}
+            errors={errors}
+            isSubmitting={isSubmitting}
+            submitError={submitError}
+            onSubmit={submitSignIn}
+            t={t}
+          />
 
-        <View style={styles.switchWrap}>
           <Link href="/(auth)/sign-up" asChild>
-            <NewspaperButton label={t('auth.switchToSignUp')} variant="card" />
+            <Button label={t('auth.switchToSignUp')} variant="tonal" fullWidth />
           </Link>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenShell>
   );
 }

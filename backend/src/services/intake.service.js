@@ -4,7 +4,7 @@
  * instead of silently registering broken monitors.
  */
 import { consumeUserDailyQuota } from '../ai/quota.js';
-import { createAiRouter } from '../ai/router.js';
+import { getAiRouter } from '../ai/router.js';
 import { resolveTrustTag } from '../ai/trust.js';
 import { fetchWithGuards } from '../engine/fetchers/fetchWithGuards.js';
 import { parseListingHtml } from '../engine/fetchers/listing.js';
@@ -133,7 +133,7 @@ export async function processLinkIntake({ url, category, state, title, fetchOpti
 }
 
 async function extractPhotoNotice({ imageBase64, mimeType, aiRouter }) {
-  const routerAi = aiRouter ?? createAiRouter();
+  const routerAi = aiRouter ?? getAiRouter();
   try {
     const { result: visionOutput } = await routerAi.vision({
       role: 'user',

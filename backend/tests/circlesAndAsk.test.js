@@ -125,6 +125,7 @@ describe('Circles and Ask Khabri', () => {
     const pushed = await dispatchChangeNotifications({
       change,
       source,
+      now: new Date('2026-05-10T06:00:00.000Z'),
       expoClient: {
         chunkPushNotifications: (m) => [m],
         sendPushNotificationsAsync,

@@ -43,6 +43,7 @@ const changeSchema = new mongoose.Schema({
     required: true,
   },
   analysis: {
+    headline: { type: String, default: '' },
     why: { type: String, default: '' },
     checklist: { type: [String], default: [] },
     dates: { type: [extractedDateSchema], default: [] },

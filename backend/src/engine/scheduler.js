@@ -3,11 +3,15 @@
  * fetch -> diff -> PDF supplement -> materiality filter -> AI analysis -> persistence -> push dispatch.
  * Deliberately opens a 6h circuit breaker after 5 consecutive failures so broken portals do not stall ticks.
  */
+import { createHash } from 'node:crypto';
+
 import { analyzeChangeWithRouter } from '../ai/analyzeChange.js';
 import { resolveTrustTag } from '../ai/trust.js';
+import { searchSerpApi } from '../integrations/serpapi.js';
 import { Change, Deadline, JobLock, Snapshot, Source } from '../models/index.js';
 import { persistFollowersDataForChange } from './deadlines.js';
 import { diffListings, diffPages } from './diff.js';
+import { runDigest } from './digest.js';
 import { dispatchChangeNotifications, processPushReceipts } from './dispatcher.js';
 import { extractSignals } from './extract.js';
 import { fetchListing } from './fetchers/listing.js';
@@ -77,7 +81,7 @@ export async function selectDueSources({ now = new Date(), limit = 25 } = {}) {
   const candidates = await Source.find({
     followerCount: { $gt: 0 },
     unsupported: { $ne: true },
-    type: { $in: ['listing', 'page', 'rss'] },
+    type: { $in: ['listing', 'page', 'rss', 'search'] },
     nextDueAt: { $lte: now },
     $or: [{ circuitOpenUntil: null }, { circuitOpenUntil: { $lte: now } }],
   })
@@ -145,9 +149,26 @@ function computeNextDueAt(intervalMin, now, jitterMs) {
   return new Date(now.getTime() + baseMs + delta);
 }
 
+async function fetchSearchSource(source) {
+  const query = source.searchQuery || source.name;
+  const { results } = await searchSerpApi(query, { skipCache: true });
+  const items = results
+    .filter((r) => r.title && r.link)
+    .map((r) => ({ title: r.title, href: r.link, dateText: '' }));
+  const textExcerpt = results
+    .map((r) => `${r.title} - ${r.snippet}`)
+    .join('\n')
+    .slice(0, 4000);
+  const contentHash = createHash('sha256')
+    .update(items.map((i) => `${i.title}|${i.href}`).join('\n'))
+    .digest('hex');
+  return { contentHash, items, textExcerpt };
+}
+
 function fetchBySourceType(source, fetchOptions) {
   if (source.type === 'listing') return fetchListing(source, fetchOptions);
   if (source.type === 'rss') return fetchRss(source, fetchOptions);
+  if (source.type === 'search') return fetchSearchSource(source);
   return fetchPage(source, fetchOptions);
 }
 
@@ -225,6 +246,7 @@ async function persistAndNotifyChange({
     evidence: buildEvidence(source, isListingLike, diffResult),
     trust: resolveTrustTag({ source }),
     analysis: {
+      headline: analysisData.headline || analysisData.after?.slice(0, 120) || '',
       why: analysisData.whyItMatters ?? analysisData.why ?? '',
       checklist: analysisData.checklist || [],
       dates: analysisData.dates || [],
@@ -445,6 +467,14 @@ export async function runTick(options = {}) {
         await processPushReceipts(options.expoClient);
       } catch {
         // Non-fatal receipt check
+      }
+    }
+
+    if (!options.skipPush && !options.skipDigest) {
+      try {
+        await runDigest({ now, expoClient: options.expoClient });
+      } catch {
+        // Non-fatal digest flush
       }
     }
 

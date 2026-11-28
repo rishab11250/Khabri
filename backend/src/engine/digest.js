@@ -25,13 +25,27 @@ function groupByUserId(rows) {
   return map;
 }
 
+function toMinutes(hhmm) {
+  const [h, m] = String(hhmm || '').split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  return h * 60 + m;
+}
+
+function isWithinDigestWindow(targetHHMM, currentHHMM, windowMin = 15) {
+  const target = toMinutes(targetHHMM);
+  const current = toMinutes(currentHHMM);
+  if (target === null || current === null) return true;
+  const delta = (current - target + 1440) % 1440;
+  return delta >= 0 && delta < windowMin;
+}
+
 function shouldDeferUserDigest(user, userNotifs, { currentHHMM, force, now }) {
   if (force) return false;
   if (isInQuietHours(user.quietHours, now)) return true;
-  if (user.digestTime && user.digestTime !== currentHHMM) {
+  if (user.digestTime && !isWithinDigestWindow(user.digestTime, currentHHMM, 15)) {
     const oldestAgeHours =
       (now.getTime() - new Date(userNotifs[0].createdAt || now).getTime()) / 3600000;
-    // Never starve queued notices longer than 24h when tick minutes skip the exact digest HH:MM.
+    // Never starve queued notices longer than 24h when tick minutes skip the digest window.
     if (oldestAgeHours < 24) return true;
   }
   return false;

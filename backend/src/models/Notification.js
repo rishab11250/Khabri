@@ -4,15 +4,18 @@
  */
 import mongoose from 'mongoose';
 
-const notificationSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  changeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Change', required: true },
-  kind: { type: String, enum: ['push', 'digest'], required: true },
-  status: { type: String, enum: ['queued', 'sent', 'failed', 'read'], default: 'queued' },
-  sentAt: { type: Date },
-  readAt: { type: Date },
-  expoTicketId: { type: String }, // Receipt handle returned by Expo Push API for delayed error checks.
-});
+const notificationSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    changeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Change', required: true },
+    kind: { type: String, enum: ['push', 'digest'], required: true },
+    status: { type: String, enum: ['queued', 'sent', 'failed', 'read'], default: 'queued' },
+    sentAt: { type: Date },
+    readAt: { type: Date },
+    expoTicketId: { type: String }, // Receipt handle returned by Expo Push API for delayed error checks.
+  },
+  { timestamps: true },
+);
 
 // Supports per-user notification history queries and burst-window recent push checks.
 notificationSchema.index({ userId: 1, sentAt: -1 });

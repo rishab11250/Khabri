@@ -5,7 +5,7 @@
  */
 import { buildAiCacheKey, getCachedAi, setCachedAi } from './cache.js';
 import { buildChangeAnalysisPrompt, CHANGE_ANALYSIS_SYSTEM_PROMPT } from './prompts.js';
-import { createAiRouter } from './router.js';
+import { getAiRouter } from './router.js';
 import { CHANGE_ANALYSIS_JSON_SCHEMA, changeAnalysisSchema } from './schemas.js';
 import { hasDisallowedUrls } from './trust.js';
 
@@ -142,7 +142,7 @@ export async function analyzeChangeWithRouter(
   }
 
   const aiResult = await tryRouterWithRetries({
-    router: options.router ?? createAiRouter(),
+    router: options.router ?? getAiRouter(),
     prompt: buildChangeAnalysisPrompt({
       source,
       beforeText,

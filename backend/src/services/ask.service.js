@@ -5,7 +5,7 @@
  */
 import { wrapUntrustedData } from '../ai/prompts.js';
 import { consumeUserDailyQuota } from '../ai/quota.js';
-import { createAiRouter } from '../ai/router.js';
+import { getAiRouter } from '../ai/router.js';
 import { hasDisallowedUrls } from '../ai/trust.js';
 import { AppError } from '../middleware/envelope.js';
 import { Change, Snapshot, Source, Watch } from '../models/index.js';
@@ -110,7 +110,7 @@ export async function answerUserQuestion({ userId, scope, question, aiRouter }) 
   const sourceMap = new Map(sources.map((s) => [String(s._id), s]));
   const changeMap = new Map(changes.map((c) => [String(c._id), c]));
   const recordsContext = buildRecordsContext(sourceMap, changes, snapshots);
-  const routerAi = aiRouter ?? createAiRouter();
+  const routerAi = aiRouter ?? getAiRouter();
 
   try {
     const { result: aiReply } = await routerAi.generateJson({

@@ -13,6 +13,7 @@ export const extractedDateSchema = z.object({
 
 // Validates full AI change-summary payloads before persisting to MongoDB.
 export const changeAnalysisSchema = z.object({
+  headline: z.string().trim().max(120).optional(),
   impact: z.enum(['HIGH', 'MEDIUM', 'LOW']),
   kind: z.string().trim().min(1).max(60),
   before: z.string().trim().min(1).max(600),

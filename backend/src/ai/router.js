@@ -202,3 +202,17 @@ export function createAiRouter(options = {}) {
     vision: (opts) => dispatch('vision', opts),
   };
 }
+
+let sharedAiRouter = null;
+
+/**
+ * Returns the process-wide AI router singleton so key cooldowns and circuits persist across requests.
+ *
+ * @returns {{ getKeyState: Function, generateJson: Function, generateText: Function, vision: Function }} Shared router.
+ */
+export function getAiRouter() {
+  if (!sharedAiRouter) {
+    sharedAiRouter = createAiRouter();
+  }
+  return sharedAiRouter;
+}

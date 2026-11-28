@@ -6,7 +6,7 @@ import mongoose from 'mongoose';
 
 import { buildAiCacheKey, getCachedAi, setCachedAi } from '../ai/cache.js';
 import { wrapUntrustedData } from '../ai/prompts.js';
-import { createAiRouter } from '../ai/router.js';
+import { getAiRouter } from '../ai/router.js';
 import { hasDisallowedUrls } from '../ai/trust.js';
 import { AppError } from '../middleware/envelope.js';
 import { Change, ChecklistItem, Source, Watch } from '../models/index.js';
@@ -26,6 +26,7 @@ function formatCard(change, source, checklistItems = []) {
     after: change.after,
     evidence: change.evidence ?? [],
     analysis: {
+      headline: change.analysis?.headline || change.after || '',
       why: change.analysis?.why ?? '',
       checklist: change.analysis?.checklist ?? [],
       dates: change.analysis?.dates ?? [],
@@ -129,16 +130,27 @@ export async function getChangeCard(userId, changeId) {
     throw new AppError(404, 'CHANGE_NOT_FOUND', 'Change card not found');
   }
 
-  const [source, checklist] = await Promise.all([
+  let [source, checklist] = await Promise.all([
     Source.findById(change.sourceId).lean(),
     ChecklistItem.find({ userId, changeId: change._id }).lean(),
   ]);
+
+  if (checklist.length === 0 && Array.isArray(change.analysis?.checklist) && change.analysis.checklist.length > 0) {
+    checklist = await ChecklistItem.insertMany(
+      change.analysis.checklist.map((text) => ({
+        userId,
+        changeId: change._id,
+        text,
+        done: false,
+      })),
+    );
+  }
 
   return formatCard(change, source, checklist);
 }
 
 async function generateAndCacheTranslation({ lang, payload, cacheKey, aiRouter }) {
-  const routerAi = aiRouter ?? createAiRouter();
+  const routerAi = aiRouter ?? getAiRouter();
   try {
     const { result: aiTranslation } = await routerAi.generateJson({
       role: 'user',
@@ -147,7 +159,12 @@ async function generateAndCacheTranslation({ lang, payload, cacheKey, aiRouter }
       jsonSchema: TRANSLATE_JSON_SCHEMA,
     });
     const parsed = translateOutputSchema.parse(aiTranslation);
-    if (hasDisallowedUrls(`${parsed.why} ${parsed.checklist.join(' ')}`, [payload.why])) {
+    if (
+      hasDisallowedUrls(`${parsed.why} ${parsed.checklist.join(' ')}`, [
+        payload.why,
+        ...(payload.checklist || []),
+      ])
+    ) {
       throw new AppError(502, 'TRANSLATION_REJECTED', 'Invalid URL in translation');
     }
     await setCachedAi(cacheKey, parsed);

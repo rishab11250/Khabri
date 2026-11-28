@@ -61,26 +61,41 @@ export function useTodayFeed() {
   );
 
   useEffect(() => {
-    if (networkItems.length > 0) {
+    if (feedQuery.data) {
       writeJsonCache(FEED_CACHE_KEY, networkItems);
     }
-  }, [networkItems]);
+  }, [feedQuery.data, networkItems]);
 
   const handleSyncMonitors = async () => {
-    if (syncingWatches || watches.length === 0) return;
+    if (syncingWatches || watches.length === 0) {
+      return { refreshed: 0, skippedCooldown: 0 };
+    }
+    const oneHourMs = 60 * 60 * 1000;
+    const now = Date.now();
+    const eligible = watches.filter((w) => {
+      if (w.source?.type === 'search' || w.source?.unsupported) return false;
+      if (!w.source?.lastFetchedAt) return true;
+      return now - new Date(w.source.lastFetchedAt).getTime() >= oneHourMs;
+    });
+    const skippedCooldown = watches.length - eligible.length;
+    if (eligible.length === 0) {
+      return { refreshed: 0, skippedCooldown };
+    }
     setSyncingWatches(true);
     try {
-      await Promise.allSettled(watches.slice(0, 6).map((w) => api.refreshWatch(w.id)));
+      const results = await Promise.allSettled(eligible.slice(0, 6).map((w) => api.refreshWatch(w.id)));
+      const refreshed = results.filter((r) => r.status === 'fulfilled').length;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['watches'] }),
         queryClient.invalidateQueries({ queryKey: ['feed'] }),
       ]);
+      return { refreshed, skippedCooldown };
     } finally {
       setSyncingWatches(false);
     }
   };
 
-  const items = networkItems.length > 0 ? networkItems : cachedItems;
+  const items = feedQuery.data ? networkItems : cachedItems;
   const leadId = items.find(
     (item) => item.impact === 'HIGH' && !readChangeIds.includes(item.id),
   )?.id;

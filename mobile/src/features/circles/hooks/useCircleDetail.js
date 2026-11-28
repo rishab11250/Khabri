@@ -20,15 +20,16 @@ import { api } from '@/lib/api';
 export function useCircleDetail(id) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const circleId = String(id ?? '');
 
   const [copied, setCopied] = useState(false);
   const [contacts, setContacts] = useState([]);
   const [error, setError] = useState('');
 
   const circleQuery = useQuery({
-    queryKey: ['circle', id],
-    queryFn: () => api.getCircle(String(id)),
-    enabled: Boolean(id),
+    queryKey: ['circle', circleId],
+    queryFn: () => api.getCircle(circleId),
+    enabled: Boolean(circleId),
   });
 
   const watchesQuery = useQuery({
@@ -37,17 +38,22 @@ export function useCircleDetail(id) {
   });
 
   const addWatchMutation = useMutation({
-    mutationFn: (sourceId) => api.addCircleWatch(String(id), sourceId),
+    mutationFn: (sourceId) => api.addCircleWatch(circleId, sourceId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['circle', id] });
+      queryClient.invalidateQueries({ queryKey: ['circle', circleId] });
+      queryClient.invalidateQueries({ queryKey: ['circles'] });
       queryClient.invalidateQueries({ queryKey: ['watches'] });
+      queryClient.invalidateQueries({ queryKey: ['feed'] });
     },
     onError: (err) => setError(err?.message || t('common.errorGeneric')),
   });
 
   const removeMemberMutation = useMutation({
-    mutationFn: (userId) => api.removeCircleMember(String(id), userId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['circle', id] }),
+    mutationFn: (userId) => api.removeCircleMember(circleId, userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['circle', circleId] });
+      queryClient.invalidateQueries({ queryKey: ['circles'] });
+    },
     onError: (err) => setError(err?.message || t('common.errorGeneric')),
   });
 
@@ -56,16 +62,24 @@ export function useCircleDetail(id) {
 
   const copyInviteCode = async () => {
     if (!circle?.inviteCode) return;
-    await Clipboard.setStringAsync(circle.inviteCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await Clipboard.setStringAsync(circle.inviteCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      setError(err?.message || t('common.errorGeneric'));
+    }
   };
 
   const shareInvite = async () => {
     if (!circle) return;
-    await Share.share({
-      message: `Join my Khabri Circle "${circle.name}" with code ${circle.inviteCode} (khabri://circles/join?code=${circle.inviteCode})`,
-    });
+    try {
+      await Share.share({
+        message: `Join my Khabri Circle "${circle.name}" with code ${circle.inviteCode} (khabri://circles/join?code=${circle.inviteCode})`,
+      });
+    } catch (err) {
+      setError(err?.message || t('common.errorGeneric'));
+    }
   };
 
   const pickContacts = async () => {

@@ -55,6 +55,11 @@ export function useAskKhabri() {
     error,
     watches: watchesQuery.data?.watches ?? [],
     isSending: askMutation.isPending,
-    sendQuestion: () => askMutation.mutate(question.trim()),
+    sendQuestion: (overrideText) => {
+      const text = String(typeof overrideText === 'string' ? overrideText : question).trim();
+      if (text.length >= 2) {
+        askMutation.mutate(text);
+      }
+    },
   };
 }

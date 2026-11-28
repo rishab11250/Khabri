@@ -1,50 +1,14 @@
 /**
- * @file Grouped navigation list linking settings items (Circles, About, etc.).
+ * @file Grouped navigation list linking settings items (Circles, Ask, About, Dev Gallery).
  */
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
 
-import { typeScale } from '@/theme/typography';
-import { useStyles } from '@/theme/useStyles';
+import { ListRow } from '@/components/ListRow';
+import { Surface } from '@/components/Surface';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    overflow: 'hidden',
-    marginBottom: theme.spacing.lg,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.lg,
-    minHeight: 54,
-  },
-  rowBorder: {
-    borderTopWidth: theme.borders.hairline,
-    borderTopColor: theme.colors.ruleSubtle,
-  },
-  rowPressed: {
-    opacity: 0.75,
-  },
-  rowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.md,
-  },
-  rowLabel: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
-  },
-});
-
 /**
- * Renders a bordered card of navigation rows with leading icons and trailing chevrons.
+ * Renders a bordered Surface of navigation ListRows with leading icons and trailing chevrons.
  *
  * @param {object} props - Component props.
  * @param {Array<{route: string, icon: string, label: string}>} props.items - Navigation destinations.
@@ -53,28 +17,19 @@ const createStyles = (theme, fonts) => ({
  */
 export function SettingsNavList({ items, onNavigate }) {
   const theme = useTheme();
-  const styles = useStyles(createStyles);
 
   return (
-    <View style={styles.card}>
+    <Surface tone="surface" border="hairline" padding="none">
       {items.map((item, idx) => (
-        <Pressable
+        <ListRow
           key={item.route}
-          accessibilityRole="button"
+          title={item.label}
+          leading={<Ionicons name={item.icon} size={20} color={theme.colors.ink} />}
+          trailing={<Ionicons name="chevron-forward" size={18} color={theme.colors.inkMuted} />}
+          divider={idx < items.length - 1}
           onPress={() => onNavigate(item.route)}
-          style={({ pressed }) => [
-            styles.row,
-            idx > 0 ? styles.rowBorder : null,
-            pressed ? styles.rowPressed : null,
-          ]}
-        >
-          <View style={styles.rowLeft}>
-            <Ionicons name={item.icon} size={20} color={theme.colors.ink} />
-            <Text style={styles.rowLabel}>{item.label}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={theme.colors.muted} />
-        </Pressable>
+        />
       ))}
-    </View>
+    </Surface>
   );
 }

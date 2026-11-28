@@ -51,6 +51,8 @@ export function usePhotoResult() {
     onSuccess: () => {
       setPhotoResult(null);
       queryClient.invalidateQueries({ queryKey: ['watches'] });
+      queryClient.invalidateQueries({ queryKey: ['feed'] });
+      queryClient.invalidateQueries({ queryKey: ['catalog'] });
       router.replace('/(tabs)/watching');
     },
     onError: (err) => setError(err?.message || t('common.errorGeneric')),

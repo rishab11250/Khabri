@@ -1,78 +1,35 @@
 /**
  * @file Horizontal carousel highlighting top-followed portals in the Discover tab.
  */
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { SectionHeader } from '@/components/Masthead';
-import { typeScale } from '@/theme/typography';
+import { SectionHeader } from '@/components/Header';
+import { SourceAvatar } from '@/components/SourceAvatar';
+import { Card } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   root: {
     marginBottom: theme.spacing.lg,
+    gap: theme.spacing.md,
   },
   scrollContent: {
     gap: theme.spacing.sm,
+    paddingRight: theme.spacing.md,
   },
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    overflow: 'hidden',
-    width: 200,
+  cardWrap: {
+    width: 204,
   },
-  cardWatched: {
-    borderColor: theme.colors.neem,
+  cardBody: {
+    gap: theme.spacing.xs,
   },
-  cardPressed: {
-    opacity: 0.88,
-  },
-  topBar: {
-    height: 3,
-    backgroundColor: theme.colors.accent,
-  },
-  barNeel: {
-    backgroundColor: theme.colors.neel,
-  },
-  barHaldi: {
-    backgroundColor: theme.colors.haldi,
-  },
-  barNeem: {
-    backgroundColor: theme.colors.neem,
-  },
-  body: {
-    padding: theme.spacing.md,
-    gap: 6,
-  },
-  rankText: {
-    ...typeScale.caption,
-    ...typeScale.tabular,
-    color: theme.colors.muted,
-    fontFamily: fonts.bodyBold,
-  },
-  nameText: {
-    ...typeScale.section,
-    color: theme.colors.ink,
-    fontFamily: fonts.headlineSemi,
-  },
-  actionText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyBold,
-  },
-  actionWatched: {
-    color: theme.colors.neem,
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
   },
 });
-
-function getBarStyle(cat, watched, styles) {
-  if (watched) return styles.barNeem;
-  if (cat === 'recruitment') return styles.barNeel;
-  if (cat === 'scholarship') return styles.barHaldi;
-  if (cat === 'scheme') return styles.barNeem;
-  return null;
-}
 
 /**
  * Renders quick-follow cards for up to 6 trending catalog sources.
@@ -91,7 +48,7 @@ export function TrendingCarousel({ sources, watchBySourceId, t, onToggleFollow }
 
   return (
     <View style={styles.root}>
-      <SectionHeader label={t('discover.trendingTitle')} />
+      <SectionHeader title={t('discover.trendingTitle')} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -100,29 +57,30 @@ export function TrendingCarousel({ sources, watchBySourceId, t, onToggleFollow }
         {sources.slice(0, 6).map((src, idx) => {
           const watched = watchBySourceId.get(src.id);
           return (
-            <Pressable
-              key={src.id}
-              accessibilityRole="button"
-              onPress={() => onToggleFollow(src, watched)}
-              style={({ pressed }) => [
-                styles.card,
-                watched ? styles.cardWatched : null,
-                pressed ? styles.cardPressed : null,
-              ]}
-            >
-              <View style={[styles.topBar, getBarStyle(src.category, watched, styles)]} />
-              <View style={styles.body}>
-                <Text style={styles.rankText}>
-                  #{idx + 1} · {src.category || 'notice'}
-                </Text>
-                <Text numberOfLines={2} style={styles.nameText}>
-                  {src.name}
-                </Text>
-                <Text style={[styles.actionText, watched ? styles.actionWatched : null]}>
-                  {watched ? `✓ ${t('discover.following')}` : `+ ${t('discover.follow')}`}
-                </Text>
-              </View>
-            </Pressable>
+            <View key={src.id} style={styles.cardWrap}>
+              <Card
+                tone={watched ? 'tertiaryContainer' : 'surface'}
+                border={watched ? 'strong' : 'hairline'}
+                padding="md"
+                onPress={() => onToggleFollow(src, watched)}
+                accessibilityLabel={src.name}
+              >
+                <View style={styles.cardBody}>
+                  <View style={styles.topRow}>
+                    <SourceAvatar name={src.name} url={src.url} size="sm" />
+                    <Text variant="caption" color="inkMuted" weight="bold" tabular>
+                      #{idx + 1} · {src.category || 'notice'}
+                    </Text>
+                  </View>
+                  <Text variant="bodyLg" color="ink" weight="bold" numberOfLines={2}>
+                    {src.name}
+                  </Text>
+                  <Text variant="caption" color={watched ? 'tertiary' : 'primary'} weight="bold">
+                    {watched ? `✓ ${t('discover.following')}` : `+ ${t('discover.follow')}`}
+                  </Text>
+                </View>
+              </Card>
+            </View>
           );
         })}
       </ScrollView>

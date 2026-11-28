@@ -1,26 +1,20 @@
 /**
  * @file Controlled sign-up form card featuring password-strength meter and verification notice.
  */
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { typeScale } from '@/theme/typography';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
+import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.lg,
-    padding: theme.spacing.lg,
-  },
+const createStyles = (theme) => ({
   title: {
-    ...typeScale.title,
-    color: theme.colors.ink,
-    fontFamily: fonts.headlineSemi,
     marginBottom: theme.spacing.lg,
   },
   strengthWrap: {
@@ -35,38 +29,32 @@ const createStyles = (theme, fonts) => ({
     flex: 1,
     height: 4,
     borderRadius: theme.radii.pill,
-    backgroundColor: theme.colors.surfaceAlt,
+    backgroundColor: theme.colors.surfaceVariant,
   },
-  bar1: { backgroundColor: theme.colors.accent },
-  bar2: { backgroundColor: theme.colors.haldi },
-  bar3: { backgroundColor: theme.colors.neel },
-  bar4: { backgroundColor: theme.colors.neem },
-  strengthLabelBase: {
-    ...typeScale.caption,
-    fontFamily: fonts.bodyBold,
-  },
-  label1: { color: theme.colors.accent },
-  label2: { color: theme.colors.haldi },
-  label3: { color: theme.colors.neel },
-  label4: { color: theme.colors.neem },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
+  bar1: { backgroundColor: theme.colors.primary },
+  bar2: { backgroundColor: theme.colors.warning },
+  bar3: { backgroundColor: theme.colors.secondary },
+  bar4: { backgroundColor: theme.colors.tertiary },
+  errorWrap: {
     marginBottom: theme.spacing.md,
   },
-  noticeBox: {
-    backgroundColor: theme.colors.neemSoft,
-    borderRadius: theme.radii.sm,
-    padding: theme.spacing.md,
+  noticeWrap: {
     marginBottom: theme.spacing.md,
   },
-  noticeText: {
-    ...typeScale.body,
-    color: theme.colors.neem,
-    fontFamily: fonts.bodyMedium,
+  eyeBtn: {
+    width: theme.touchTarget.minSize,
+    height: theme.touchTarget.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
+
+const STRENGTH_COLOR_ROLE = {
+  1: 'primary',
+  2: 'warning',
+  3: 'secondary',
+  4: 'tertiary',
+};
 
 /**
  * Renders registration inputs, live 4-segment password strength indicator, and submission controls.
@@ -94,27 +82,19 @@ export function SignUpFormCard({
   onSubmit,
   t,
 }) {
+  const theme = useTheme();
   const styles = useStyles(createStyles);
-  const barTone =
-    strength.score <= 1
-      ? styles.bar1
-      : strength.score === 2
-        ? styles.bar2
-        : strength.score === 3
-          ? styles.bar3
-          : styles.bar4;
-  const labelTone =
-    strength.score <= 1
-      ? styles.label1
-      : strength.score === 2
-        ? styles.label2
-        : strength.score === 3
-          ? styles.label3
-          : styles.label4;
+  const [showPassword, setShowPassword] = useState(false);
+
+  const clampedScore = Math.max(1, Math.min(4, strength.score || 1));
+  const barTone = styles[`bar${clampedScore}`];
+  const labelColor = STRENGTH_COLOR_ROLE[clampedScore] || 'primary';
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{t('auth.signUpTitle')}</Text>
+    <Surface tone="surface" border="hairline" padding="lg">
+      <Text variant="headline" color="ink" style={styles.title}>
+        {t('auth.signUpTitle')}
+      </Text>
 
       <Controller
         control={control}
@@ -157,12 +137,26 @@ export function SignUpFormCard({
           <FormField
             label={t('auth.passwordLabel')}
             placeholder={t('auth.passwordPlaceholder')}
-            secureTextEntry
+            secureTextEntry={!showPassword}
             autoComplete="new-password"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
             error={errors.password?.message}
+            trailing={
+              <Pressable
+                onPress={() => setShowPassword((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityLabel={t('auth.passwordLabel')}
+                style={styles.eyeBtn}
+              >
+                <Ionicons
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color={theme.colors.inkMuted}
+                />
+              </Pressable>
+            }
           />
         )}
       />
@@ -171,13 +165,10 @@ export function SignUpFormCard({
         <View style={styles.strengthWrap}>
           <View style={styles.strengthBars}>
             {[1, 2, 3, 4].map((level) => (
-              <View
-                key={level}
-                style={[styles.barBase, level <= strength.score ? barTone : null]}
-              />
+              <View key={level} style={[styles.barBase, level <= strength.score ? barTone : null]} />
             ))}
           </View>
-          <Text style={[styles.strengthLabelBase, labelTone]}>
+          <Text variant="caption" color={labelColor} weight="bold">
             {t('auth.passwordStrengthLabel', { level: strength.label })}
           </Text>
         </View>
@@ -190,7 +181,7 @@ export function SignUpFormCard({
           <FormField
             label={t('auth.confirmPasswordLabel')}
             placeholder={t('auth.confirmPasswordPlaceholder')}
-            secureTextEntry
+            secureTextEntry={!showPassword}
             autoComplete="new-password"
             value={value}
             onChangeText={onChange}
@@ -200,19 +191,33 @@ export function SignUpFormCard({
         )}
       />
 
-      {submitError ? <Text style={styles.errorText}>{submitError}</Text> : null}
-
-      {notice ? (
-        <View style={styles.noticeBox}>
-          <Text style={styles.noticeText}>{notice}</Text>
+      {submitError ? (
+        <View style={styles.errorWrap}>
+          <Text variant="caption" color="primary" weight="medium">
+            {submitError}
+          </Text>
         </View>
       ) : null}
 
-      <NewspaperButton
-        label={isSubmitting ? t('common.loading') : t('auth.signUpButton')}
+      {notice ? (
+        <View style={styles.noticeWrap}>
+          <Surface tone="tertiaryContainer" border="hairline" padding="md">
+            <Text variant="body" color="tertiary" weight="medium">
+              {notice}
+            </Text>
+          </Surface>
+        </View>
+      ) : null}
+
+      <Button
+        variant="filled"
+        size="lg"
+        fullWidth
+        loading={isSubmitting}
         disabled={isSubmitting}
+        label={isSubmitting ? t('common.loading') : t('auth.signUpButton')}
         onPress={onSubmit}
       />
-    </View>
+    </Surface>
   );
 }

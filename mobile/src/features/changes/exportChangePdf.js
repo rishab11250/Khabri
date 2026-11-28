@@ -40,7 +40,7 @@ function buildPdfHtml(change, sourceName) {
   const whyHtml = change?.analysis?.why
     ? `<div class="why"><strong>Why it matters:</strong> ${escapeHtml(change.analysis.why)}</div>`
     : '';
-  const noticeId = escapeHtml(change?._id || 'n/a');
+  const noticeId = escapeHtml(change?.id || change?._id || 'n/a');
 
   return `
     <!DOCTYPE html>

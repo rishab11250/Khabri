@@ -3,17 +3,13 @@
  */
 import { View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { Surface } from '@/components/Surface';
 import { useStyles } from '@/theme/useStyles';
 
 const createStyles = (theme) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
+  wrap: {
     marginBottom: theme.spacing.lg,
   },
   btnRow: {
@@ -50,34 +46,40 @@ export function CreateCircleCard({
   const styles = useStyles(createStyles);
 
   return (
-    <View style={styles.card}>
-      <FormField
-        label={t('circles.createLabel')}
-        placeholder={t('circles.createPlaceholder')}
-        autoCapitalize="words"
-        value={name}
-        onChangeText={onChangeName}
-        error={error}
-      />
+    <View style={styles.wrap}>
+      <Surface tone="surface" border="hairline" padding="md">
+        <FormField
+          label={t('circles.createLabel')}
+          placeholder={t('circles.createPlaceholder')}
+          autoCapitalize="words"
+          value={name}
+          onChangeText={onChangeName}
+          error={error}
+        />
 
-      <View style={styles.btnRow}>
-        <View style={styles.flexOne}>
-          <NewspaperButton
-            disabled={isCreating || name.trim().length < 2}
-            icon="add"
-            label={t('circles.createBtn')}
-            onPress={onCreate}
-          />
+        <View style={styles.btnRow}>
+          <View style={styles.flexOne}>
+            <Button
+              variant="filled"
+              loading={isCreating}
+              disabled={isCreating || name.trim().length < 2}
+              icon="add"
+              label={t('circles.createBtn')}
+              onPress={onCreate}
+              fullWidth
+            />
+          </View>
+          <View style={styles.flexOne}>
+            <Button
+              variant="tonal"
+              icon="enter-outline"
+              label={t('circles.joinBtn')}
+              onPress={onOpenJoin}
+              fullWidth
+            />
+          </View>
         </View>
-        <View style={styles.flexOne}>
-          <NewspaperButton
-            variant="secondary"
-            icon="enter-outline"
-            label={t('circles.joinBtn')}
-            onPress={onOpenJoin}
-          />
-        </View>
-      </View>
+      </Surface>
     </View>
   );
 }

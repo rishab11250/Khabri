@@ -1,16 +1,19 @@
 /**
- * @file Deadlines dashboard header with status counters, view switcher, CSV export, and creation form.
+ * @file Deadlines dashboard header with status counters, SegmentedControl switcher, CSV export, and Sheet creation form.
  */
 import { Controller } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { Sheet } from '@/components/Sheet';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { MonthCalendar } from '@/features/deadlines/components/MonthCalendar';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   root: {
     gap: theme.spacing.md,
     marginBottom: theme.spacing.md,
@@ -19,56 +22,21 @@ const createStyles = (theme, fonts) => ({
     flexDirection: 'row',
     gap: theme.spacing.sm,
   },
-  statCard: {
+  statCol: {
     flex: 1,
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.md,
-  },
-  statValue: {
-    ...typeScale.leadTitle,
-    ...typeScale.tabular,
-    fontFamily: fonts.headline,
-  },
-  statInk: {
-    color: theme.colors.ink,
-  },
-  statAccent: {
-    color: theme.colors.accent,
-  },
-  statNeem: {
-    color: theme.colors.neem,
-  },
-  statLabel: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
   },
   controlsRow: {
     flexDirection: 'row',
-    gap: theme.spacing.xs,
+    alignItems: 'center',
+    gap: theme.spacing.sm,
   },
-  flexOne: {
+  segmentWrap: {
     flex: 1,
-  },
-  addCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-  },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
   },
 });
 
 /**
- * Renders summary metric cards, list/calendar toggle, optional add form, and inline month view.
+ * Renders summary metric cards, list/calendar toggle, add-deadline modal Sheet, and inline month view.
  *
  * @param {object} props - Component props.
  * @param {Function} props.t - Translation helper.
@@ -79,7 +47,8 @@ const createStyles = (theme, fonts) => ({
  * @param {Function} props.onChangeViewMode - Switches between list and calendar views.
  * @param {boolean} props.showExport - Enables CSV export button when deadlines exist.
  * @param {Function} props.onExportCsv - Exports all deadlines to CSV and opens share sheet.
- * @param {boolean} props.showAdd - Controls visibility of the inline add-deadline form.
+ * @param {boolean} props.showAdd - Controls visibility of the add-deadline Sheet.
+ * @param {Function} props.onCloseAdd - Closes the add-deadline Sheet.
  * @param {object} props.control - React Hook Form control instance.
  * @param {object} props.errors - React Hook Form validation error map.
  * @param {boolean} props.isCreating - True while creating a deadline.
@@ -98,6 +67,7 @@ export function DeadlinesHeader({
   showExport,
   onExportCsv,
   showAdd,
+  onCloseAdd,
   control,
   errors,
   isCreating,
@@ -108,45 +78,46 @@ export function DeadlinesHeader({
   const styles = useStyles(createStyles);
 
   const stats = [
-    { value: activeCount, label: 'Active', style: styles.statInk },
-    { value: dueSoonCount, label: 'Due ≤ 7d', style: styles.statAccent },
-    { value: doneCount, label: 'Done', style: styles.statNeem },
+    { value: activeCount, label: 'Active', colorRole: 'ink' },
+    { value: dueSoonCount, label: 'Due <= 7d', colorRole: 'primary' },
+    { value: doneCount, label: t('deadlines.markDone'), colorRole: 'tertiary' },
+  ];
+
+  const viewOptions = [
+    { value: 'list', label: t('deadlines.listView'), icon: 'list-outline' },
+    { value: 'calendar', label: t('deadlines.calendarView'), icon: 'calendar-outline' },
   ];
 
   return (
     <View style={styles.root}>
       <View style={styles.statsRow}>
         {stats.map((stat) => (
-          <View key={stat.label} style={styles.statCard}>
-            <Text style={[styles.statValue, stat.style]}>{stat.value}</Text>
-            <Text style={styles.statLabel}>{stat.label}</Text>
+          <View key={stat.label} style={styles.statCol}>
+            <Surface tone="surface" border="hairline" padding="sm">
+              <Text variant="headline" color={stat.colorRole} tabular>
+                {stat.value}
+              </Text>
+              <Text variant="caption" color="inkMuted" numberOfLines={1}>
+                {stat.label}
+              </Text>
+            </Surface>
           </View>
         ))}
       </View>
 
       <View style={styles.controlsRow}>
-        <View style={styles.flexOne}>
-          <NewspaperButton
-            size="sm"
-            variant={viewMode === 'list' ? 'ink' : 'card'}
-            icon="list-outline"
-            label={t('deadlines.listView')}
-            onPress={() => onChangeViewMode('list')}
-          />
-        </View>
-        <View style={styles.flexOne}>
-          <NewspaperButton
-            size="sm"
-            variant={viewMode === 'calendar' ? 'ink' : 'card'}
-            icon="calendar-outline"
-            label={t('deadlines.calendarView')}
-            onPress={() => onChangeViewMode('calendar')}
+        <View style={styles.segmentWrap}>
+          <SegmentedControl
+            options={viewOptions}
+            value={viewMode}
+            onChange={onChangeViewMode}
+            accessibilityLabel={t('deadlines.title')}
           />
         </View>
         {showExport ? (
-          <NewspaperButton
+          <Button
             size="sm"
-            variant="card"
+            variant="tonal"
             icon="download-outline"
             label={t('deadlines.exportCsv')}
             onPress={onExportCsv}
@@ -154,42 +125,59 @@ export function DeadlinesHeader({
         ) : null}
       </View>
 
-      {showAdd ? (
-        <View style={styles.addCard}>
-          <Controller
-            control={control}
-            name="label"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <FormField
-                label={t('deadlines.addTitle')}
-                placeholder={t('deadlines.labelPlaceholder')}
-                autoCapitalize="sentences"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                error={errors.label?.message}
-              />
-            )}
+      <Sheet
+        visible={showAdd}
+        onClose={onCloseAdd}
+        title={t('deadlines.addTitle')}
+        detent="medium"
+        footer={
+          <Button
+            variant="filled"
+            size="lg"
+            loading={isCreating}
+            disabled={isCreating}
+            label={t('common.save')}
+            onPress={onSubmitAdd}
+            fullWidth
           />
-          <Controller
-            control={control}
-            name="date"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <FormField
-                label={t('deadlines.datePlaceholder')}
-                placeholder={t('deadlines.datePlaceholder')}
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                error={errors.date?.message}
-              />
-            )}
-          />
-          <NewspaperButton disabled={isCreating} label={t('common.save')} onPress={onSubmitAdd} />
-        </View>
-      ) : null}
+        }
+      >
+        <Controller
+          control={control}
+          name="label"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <FormField
+              label={t('deadlines.addTitle')}
+              placeholder={t('deadlines.labelPlaceholder')}
+              autoCapitalize="sentences"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.label?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="date"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <FormField
+              label={t('deadlines.datePlaceholder')}
+              placeholder={t('deadlines.datePlaceholder')}
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.date?.message}
+            />
+          )}
+        />
+      </Sheet>
 
-      {statusError ? <Text style={styles.errorText}>{statusError}</Text> : null}
+      {statusError ? (
+        <Text variant="caption" color="primary" weight="medium">
+          {statusError}
+        </Text>
+      ) : null}
 
       {viewMode === 'calendar' ? <MonthCalendar deadlines={deadlines} /> : null}
     </View>

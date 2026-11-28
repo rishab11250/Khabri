@@ -8,14 +8,21 @@ import { Platform } from 'react-native';
 
 const REMINDER_OFFSETS_DAYS = [7, 1, 0];
 
+function parseUtcCalendarDate(dueAt) {
+  const parsed = new Date(dueAt);
+  if (Number.isNaN(parsed.getTime())) return null;
+  // Deadlines are stored as YYYY-MM-DDT23:59:00.000Z; use UTC date parts so IST stays on the target day.
+  return new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate(), 9, 0, 0, 0);
+}
+
 async function scheduleSingleDeadline(deadline, now) {
   if (deadline.status !== 'active') return 0;
-  const due = new Date(deadline.dueAt);
-  if (Number.isNaN(due.getTime())) return 0;
+  const dueLocal = parseUtcCalendarDate(deadline.dueAt);
+  if (!dueLocal) return 0;
 
   let scheduled = 0;
   for (const offsetDays of REMINDER_OFFSETS_DAYS) {
-    const fireAt = new Date(due);
+    const fireAt = new Date(dueLocal);
     fireAt.setDate(fireAt.getDate() - offsetDays);
     fireAt.setHours(9, 0, 0, 0);
 
@@ -26,8 +33,8 @@ async function scheduleSingleDeadline(deadline, now) {
       content: {
         title: `${deadline.label} (${tag})`,
         body: deadline.sourceName
-          ? `${deadline.sourceName} · ${due.toDateString()}`
-          : due.toDateString(),
+          ? `${deadline.sourceName} · ${dueLocal.toDateString()}`
+          : dueLocal.toDateString(),
         data: {
           kind: 'deadline-reminder',
           deadlineId: deadline.id,
@@ -66,7 +73,7 @@ export async function syncDeadlineReminders(deadlines = []) {
 
     const now = Date.now();
     let count = 0;
-    for (const d of deadlines) {
+    for (const d of deadlines.slice(0, 20)) {
       count += await scheduleSingleDeadline(d, now);
     }
 
@@ -84,29 +91,34 @@ export async function syncDeadlineReminders(deadlines = []) {
  * @throws {Error} When calendar permission is denied or no writable calendar exists.
  */
 export async function addDeadlineToDeviceCalendar(deadline) {
-  const { status } = await Calendar.requestCalendarPermissionsAsync();
-  if (status !== 'granted') {
-    throw new Error('Calendar permission not granted');
-  }
-
-  const calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
-  const writable =
-    calendars.find((c) => c.allowsModifications && c.isPrimary) ??
-    calendars.find((c) => c.allowsModifications) ??
-    calendars[0];
-
-  if (!writable) {
-    throw new Error('No writable calendar found on device');
-  }
-
   const startDate = new Date(deadline.dueAt);
   startDate.setHours(9, 0, 0, 0);
   const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
-
-  return Calendar.createEventAsync(writable.id, {
+  const eventDetails = {
     title: `Khabri: ${deadline.label}`,
     startDate,
     endDate,
     notes: deadline.sourceUrl || deadline.sourceName || 'Tracked in Khabri',
-  });
+  };
+
+  try {
+    const { status } = await Calendar.requestCalendarPermissionsAsync();
+    if (status === 'granted') {
+      const calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+      const writable =
+        calendars.find((c) => c.allowsModifications && c.isPrimary) ??
+        calendars.find((c) => c.allowsModifications);
+      if (writable) {
+        return await Calendar.createEventAsync(writable.id, eventDetails);
+      }
+    }
+  } catch {
+    // Fall through to system calendar sheet intent if direct insertion is unavailable.
+  }
+
+  const result = await Calendar.createEventInCalendarAsync(eventDetails);
+  if (result?.action === 'canceled') {
+    throw new Error('Calendar event canceled');
+  }
+  return result?.id ? String(result.id) : 'calendar-intent';
 }

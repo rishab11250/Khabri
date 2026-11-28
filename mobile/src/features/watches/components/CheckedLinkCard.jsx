@@ -1,36 +1,26 @@
 /**
  * @file Preview card showing server-verified portal classification before confirming a link watch.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { typeScale } from '@/theme/typography';
+import { Button } from '@/components/Button';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
+import { TrustTag } from '@/components/TrustTag';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.neem,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
+const createStyles = (theme) => ({
+  wrap: {
     marginTop: theme.spacing.md,
+  },
+  body: {
     gap: theme.spacing.sm,
   },
-  title: {
-    ...typeScale.section,
-    color: theme.colors.ink,
-    fontFamily: fonts.headlineSemi,
-  },
-  meta: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  preview: {
-    ...typeScale.caption,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: theme.spacing.sm,
   },
 });
 
@@ -50,24 +40,34 @@ export function CheckedLinkCard({ checked, t, isConfirming, onConfirm }) {
   if (!checked) return null;
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{checked.source.name}</Text>
-      <Text style={styles.meta}>
-        {checked.supported
-          ? `${checked.source.type} · ${checked.source.trust}`
-          : t('add.jsUnsupported')}
-      </Text>
-      {checked.preview ? (
-        <Text numberOfLines={4} style={styles.preview}>
-          {checked.preview}
-        </Text>
-      ) : null}
-      <NewspaperButton
-        disabled={isConfirming}
-        icon="checkmark-circle-outline"
-        label={checked.supported ? t('add.confirmWatch') : t('add.confirmSearchWatch')}
-        onPress={onConfirm}
-      />
+    <View style={styles.wrap}>
+      <Surface tone="surface" border="strong" padding="md">
+        <View style={styles.body}>
+          <Text variant="title" color="ink">
+            {checked.source.name}
+          </Text>
+          <View style={styles.metaRow}>
+            <TrustTag trust={checked.source.trust} />
+            <Text variant="caption" color="inkMuted">
+              {checked.supported ? checked.source.type : t('add.jsUnsupported')}
+            </Text>
+          </View>
+          {checked.preview ? (
+            <Text variant="caption" color="ink" numberOfLines={4}>
+              {checked.preview}
+            </Text>
+          ) : null}
+          <Button
+            variant="filled"
+            loading={isConfirming}
+            disabled={isConfirming}
+            icon="checkmark-circle-outline"
+            label={checked.supported ? t('add.confirmWatch') : t('add.confirmSearchWatch')}
+            onPress={onConfirm}
+            fullWidth
+          />
+        </View>
+      </Surface>
     </View>
   );
 }

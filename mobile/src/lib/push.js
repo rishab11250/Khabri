@@ -86,3 +86,22 @@ export function extractChangeIdFromResponse(response) {
   }
   return null;
 }
+
+/**
+ * Triggers a local test notification on the current device to verify channel & icon setup.
+ *
+ * @returns {Promise<void>}
+ */
+export async function sendTestLocalNotification() {
+  if (Platform.OS === 'web') return;
+  const granted = await ensurePushPermission();
+  if (!granted) return;
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Khabri',
+      body: 'Notifications are active on this device.',
+      sound: 'default',
+    },
+    trigger: null,
+  });
+}

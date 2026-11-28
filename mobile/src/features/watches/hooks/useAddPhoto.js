@@ -40,19 +40,27 @@ export function useAddPhoto() {
 
   const capturePhoto = async () => {
     if (!cameraRef.current) return;
-    const photo = await cameraRef.current.takePictureAsync({ quality: 0.7 });
-    if (photo?.uri) {
-      await scanAsset({ uri: photo.uri, mimeType: 'image/jpeg', fileName: 'notice.jpg' });
+    try {
+      const photo = await cameraRef.current.takePictureAsync({ quality: 0.7 });
+      if (photo?.uri) {
+        await scanAsset({ uri: photo.uri, mimeType: 'image/jpeg', fileName: 'notice.jpg' });
+      }
+    } catch (err) {
+      setError(err?.message || t('common.errorGeneric'));
     }
   };
 
   const pickFromGallery = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-    });
-    if (!res.canceled && res.assets?.[0]) {
-      await scanAsset(res.assets[0]);
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+      });
+      if (!res.canceled && res.assets?.[0]) {
+        await scanAsset(res.assets[0]);
+      }
+    } catch (err) {
+      setError(err?.message || t('common.errorGeneric'));
     }
   };
 

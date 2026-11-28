@@ -1,30 +1,21 @@
 /**
  * @file Invite-code copy, system share, and contact-picker actions for a Circle detail screen.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { typeScale } from '@/theme/typography';
+import { Button } from '@/components/Button';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   actionsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: theme.spacing.xs,
   },
-  contactsCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.md,
+  contactsBody: {
     gap: theme.spacing.xs,
-  },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
   },
 });
 
@@ -55,22 +46,23 @@ export function CircleShareActions({
   return (
     <>
       <View style={styles.actionsRow}>
-        <NewspaperButton
+        <Button
           size="sm"
-          variant="card"
+          variant="tonal"
           icon={copied ? 'checkmark' : 'copy-outline'}
           label={copied ? t('circles.copied') : t('circles.copyCode')}
           onPress={onCopyCode}
         />
-        <NewspaperButton
+        <Button
           size="sm"
+          variant="filled"
           icon="share-social-outline"
           label={t('circles.shareInvite')}
           onPress={onShareInvite}
         />
-        <NewspaperButton
+        <Button
           size="sm"
-          variant="secondary"
+          variant="outlined"
           icon="person-add-outline"
           label={t('circles.inviteContact')}
           onPress={onPickContacts}
@@ -78,20 +70,27 @@ export function CircleShareActions({
       </View>
 
       {contacts.length > 0 ? (
-        <View style={styles.contactsCard}>
-          {contacts.slice(0, 6).map((c) => (
-            <NewspaperButton
-              key={c.id}
-              size="sm"
-              variant="secondary"
-              label={`${c.name} -> ${t('circles.shareInvite')}`}
-              onPress={onShareInvite}
-            />
-          ))}
-        </View>
+        <Surface tone="surface" border="hairline" padding="md">
+          <View style={styles.contactsBody}>
+            {contacts.slice(0, 6).map((c) => (
+              <Button
+                key={c.id}
+                size="sm"
+                variant="tonal"
+                label={`${c.name} -> ${t('circles.shareInvite')}`}
+                onPress={onShareInvite}
+                fullWidth
+              />
+            ))}
+          </View>
+        </Surface>
       ) : null}
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? (
+        <Text variant="caption" color="primary" weight="medium">
+          {error}
+        </Text>
+      ) : null}
     </>
   );
 }

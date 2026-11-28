@@ -19,8 +19,8 @@ export async function exportDeadlinesCsv(deadlines = []) {
       ? Math.ceil((new Date(d.dueAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
       : '';
     const safeLabel = `"${String(d.label || '').replace(/"/g, '""')}"`;
-    const safeStatus = `"${String(d.status || 'pending').replace(/"/g, '""')}"`;
-    const safeSource = `"${String(d.sourceId?.name || '').replace(/"/g, '""')}"`;
+    const safeStatus = `"${String(d.status || 'active').replace(/"/g, '""')}"`;
+    const safeSource = `"${String(d.sourceName || d.sourceId?.name || '').replace(/"/g, '""')}"`;
     return [safeLabel, due, safeStatus, diffDays, safeSource].join(',');
   });
 

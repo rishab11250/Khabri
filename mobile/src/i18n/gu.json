@@ -16,7 +16,11 @@
     "setupMissingBody": "mobile/.env માં EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY અને EXPO_PUBLIC_API_URL ઉમેરો.",
     "offlineBanner": "ઓફલાઇન મોડ · કેશ્ડ સૂચનાઓ દેખાય છે",
     "enabled": "સક્રિય",
-    "disabled": "નિષ્ક્રિય"
+    "disabled": "નિષ્ક્રિય",
+    "clear": "સાફ કરો",
+    "undo": "પાછું લો",
+    "dismiss": "બંધ કરો",
+    "close": "બંધ કરો"
   },
   "auth": {
     "signInTitle": "ખબરીમાં સાઇન ઇન કરો",
@@ -84,7 +88,11 @@
     "dateline": "{{state}} · {{date}}",
     "emptyTitle": "બધું શાંત છે. કોઈ નવી ખબર નથી.",
     "emptySubtitle": "દેખરેખ શરૂ કરવા માટે 'શોધો'માંથી સત્તાવાર પરીક્ષા અથવા ભરતી પોર્ટલ ઉમેરો.",
-    "loadMore": "જૂની ખબરો જુઓ"
+    "loadMore": "જૂની ખબરો જુઓ",
+    "filterUnread": "ન વાંચેલ",
+    "caughtUp": "તમે બધા સમાચાર વાંચી લીધા છે",
+    "markAllRead": "બધું વાંચેલું ચિહ્નિત કરો",
+    "clearFilter": "બધું બતાવો"
   },
   "card": {
     "unknownSource": "સત્તાવાર સ્ત્રોત",
@@ -99,7 +107,15 @@
     "deadlineSaved": "અંતિમ તારીખ ખાતામાં સાચવાયું.",
     "shareCard": "ખબર કાર્ડ શેર કરો",
     "exportPdf": "PDF એક્સપોર્ટ કરો",
-    "explainIn": "સમજાવો (ભાષા)"
+    "explainIn": "સમજાવો (ભાષા)",
+    "impactHigh": "અત્યંત મહત્વપૂર્ણ",
+    "impactMedium": "મધ્યમ",
+    "impactLow": "સામાન્ય",
+    "trustOfficial": "સત્તાવાર",
+    "trustReported": "પ્રકાશિત",
+    "trustUnverified": "બિનચકાસાયેલ",
+    "historyTitle": "તાજેતરના અપડેટ્સ",
+    "openSource": "સત્તાવાર સૂચના ખોલો"
   },
   "watching": {
     "title": "દેખરેખ યાદી",
@@ -107,6 +123,9 @@
     "lastChecked": "તપાસ: {{time}}",
     "neverChecked": "પ્રથમ તપાસ બાકી",
     "unsupported": "JS જરૂરી (સર્ચ વોચ વાપરો)",
+    "sectionAttention": "ધ્યાન આપો",
+    "sectionActive": "સક્રિય",
+    "confirmRemove": "આ સ્ત્રોતની દેખરેખ બંધ કરવી છે? જૂના કાર્ડ ઇતિહાસમાં રહેશે.",
     "mute": "મ્યૂટ",
     "muted": "મ્યૂટેડ",
     "instant": "તાત્કાલિક",
@@ -125,6 +144,9 @@
     "invalidDate": "તારીખ YYYY-MM-DD માં લખો.",
     "labelRequired": "શીર્ષક દાખલ કરો.",
     "dueToday": "આજે છેલ્લી તારીખ",
+    "today": "આજે",
+    "daysLeft": "{{count}} દિવસ બાકી",
+    "passed": "{{count}} દિવસ પહેલાં",
     "expired": "સમાપ્ત",
     "movedFrom": "તારીખ બદલાઈ: {{old}} -> {{next}}",
     "addToCalendar": "કૅલેન્ડરમાં ઉમેરો",
@@ -132,7 +154,8 @@
     "markDone": "પૂર્ણ",
     "reopen": "ફરી ખોલો",
     "remindersActive": "T-7, T-1 અને T-0 એલર્ટ સક્રિય",
-    "exportCsv": "CSV એક્સપોર્ટ કરો"
+    "exportCsv": "CSV એક્સપોર્ટ કરો",
+    "confirmRemove": "આ અંતિમ તારીખ અને તેના રિમાઇન્ડર દૂર કરવા છે?"
   },
   "discover": {
     "title": "શોધો",
@@ -209,7 +232,15 @@
     "digestTimeHelp": "દરરોજ એક સંકલિત આવૃત્તિ મેળવો:",
     "quietHoursTitle": "શાંત સમય (રાત્રિ શાંતિ)",
     "quietHoursHours": "{{start}} થી {{end}}",
-    "quietHoursBypass": "તાત્કાલિક સૂચનાઓને (< 24h) મંજૂરી આપો"
+    "quietHoursBypass": "તાત્કાલિક સૂચનાઓને (< 24h) મંજૂરી આપો",
+    "hapticFeedback": "હેપ્ટિક ફીડબેક",
+    "reduceMotion": "મોશન ઘટાડો",
+    "devGallery": "UI કોમ્પોનન્ટ ગેલેરી (Dev)"
+  },
+  "gallery": {
+    "title": "કોમ્પોનન્ટ ગેલેરી",
+    "impact": "અસર",
+    "trust": "વિશ્વસનીયતા"
   },
   "about": {
     "title": "એપ વિશે અને ડિસ્ક્લેમર",

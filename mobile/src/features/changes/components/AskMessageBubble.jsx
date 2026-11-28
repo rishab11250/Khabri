@@ -4,51 +4,31 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { typeScale } from '@/theme/typography';
+import { PressableScale } from '@/components/PressableScale';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  bubble: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
+const createStyles = (theme) => ({
+  wrapper: {
     marginBottom: theme.spacing.sm,
+  },
+  body: {
     gap: theme.spacing.xs,
-  },
-  bubbleUser: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
-  },
-  messageText: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
-  },
-  messageTextUser: {
-    color: theme.colors.onAccent,
-  },
-  aiNote: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
   },
   citationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
-    minHeight: 36,
+    gap: theme.spacing.xs,
+    marginTop: theme.spacing.xs,
+    minHeight: theme.touchTarget.minSize,
   },
   citationText: {
-    ...typeScale.caption,
-    color: theme.colors.neel,
-    fontFamily: fonts.bodyBold,
     flex: 1,
+    flexShrink: 1,
   },
 });
 
@@ -67,22 +47,37 @@ export function AskMessageBubble({ item }) {
   const isUser = item.role === 'user';
 
   return (
-    <View style={[styles.bubble, isUser ? styles.bubbleUser : null]}>
-      <Text style={[styles.messageText, isUser ? styles.messageTextUser : null]}>{item.text}</Text>
-      {!isUser ? <Text style={styles.aiNote}>{t('card.aiNote')}</Text> : null}
-      {item.citations?.map((c) => (
-        <Pressable
-          key={c.changeId}
-          accessibilityRole="link"
-          onPress={() => router.push(`/change/${c.changeId}`)}
-          style={styles.citationRow}
-        >
-          <Ionicons name="document-text-outline" size={14} color={theme.colors.neel} />
-          <Text style={styles.citationText}>
-            {c.sourceName} · {c.after.slice(0, 60)}
+    <View style={styles.wrapper}>
+      <Surface
+        tone={isUser ? 'primaryContainer' : 'surface'}
+        border={isUser ? 'primary' : 'hairline'}
+        padding="md"
+      >
+        <View style={styles.body}>
+          <Text variant="body" color="ink" weight={isUser ? 'medium' : 'regular'}>
+            {item.text}
           </Text>
-        </Pressable>
-      ))}
+          {!isUser ? (
+            <Text variant="caption" color="inkMuted">
+              {t('card.aiNote')}
+            </Text>
+          ) : null}
+          {item.citations?.map((c) => (
+            <PressableScale
+              key={c.changeId}
+              accessibilityRole="link"
+              haptic="selection"
+              onPress={() => router.push(`/change/${c.changeId}`)}
+              style={styles.citationRow}
+            >
+              <Ionicons name="document-text-outline" size={16} color={theme.colors.secondary} />
+              <Text variant="caption" color="secondary" weight="bold" style={styles.citationText}>
+                {c.sourceName} · {c.after.slice(0, 60)}
+              </Text>
+            </PressableScale>
+          ))}
+        </View>
+      </Surface>
     </View>
   );
 }

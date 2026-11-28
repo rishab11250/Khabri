@@ -4,13 +4,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { typeScale } from '@/theme/typography';
+import { Card } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   root: {
     gap: theme.spacing.md,
     marginBottom: theme.spacing.lg,
@@ -19,73 +20,40 @@ const createStyles = (theme, fonts) => ({
     flexDirection: 'row',
     gap: theme.spacing.sm,
   },
-  statCard: {
+  statCol: {
     flex: 1,
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.xs,
-  },
-  statCardAlert: {
-    borderColor: theme.colors.accent,
-  },
-  statCardPressed: {
-    opacity: 0.85,
   },
   statTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: theme.spacing.xs,
   },
   iconBox: {
     width: 32,
     height: 32,
-    borderRadius: theme.radii.xs,
+    borderRadius: theme.radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBoxNeem: {
-    backgroundColor: theme.colors.neemSoft,
+    backgroundColor: theme.colors.tertiaryContainer,
   },
   iconBoxAccent: {
-    backgroundColor: theme.colors.accentSoft,
-  },
-  statCount: {
-    ...typeScale.masthead,
-    ...typeScale.tabular,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
-    marginTop: 4,
-  },
-  statCountAlert: {
-    color: theme.colors.accent,
-  },
-  statLabel: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.bodyMedium,
+    backgroundColor: theme.colors.primaryContainer,
   },
   actionsRow: {
     flexDirection: 'row',
-    gap: theme.spacing.xs,
+    gap: theme.spacing.sm,
   },
-  actionBtn: {
+  actionCol: {
     flex: 1,
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.sm,
-    paddingVertical: theme.spacing.md,
-    paddingHorizontal: theme.spacing.sm,
-    alignItems: 'center',
-    gap: 6,
   },
-  actionLabel: {
-    ...typeScale.caption,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
+  actionInner: {
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    minHeight: theme.touchTarget.minSize,
+    justifyContent: 'center',
   },
 });
 
@@ -108,19 +76,19 @@ export function TodayHeaderPanels({ watchCount, activeDeadlinesCount }) {
       icon: 'link-outline',
       label: t('add.pasteLink'),
       route: '/add/link',
-      tint: theme.colors.neel,
+      tint: theme.colors.secondary,
     },
     {
       icon: 'camera-outline',
       label: t('add.scanPhoto'),
       route: '/add/photo',
-      tint: theme.colors.accent,
+      tint: theme.colors.primary,
     },
     {
       icon: 'people-outline',
       label: t('circles.title'),
       route: '/circles',
-      tint: theme.colors.neem,
+      tint: theme.colors.tertiary,
     },
   ];
 
@@ -129,60 +97,71 @@ export function TodayHeaderPanels({ watchCount, activeDeadlinesCount }) {
   return (
     <View style={styles.root}>
       <View style={styles.row}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/(tabs)/watching')}
-          style={({ pressed }) => [styles.statCard, pressed ? styles.statCardPressed : null]}
-        >
-          <View style={styles.statTop}>
-            <View style={[styles.iconBox, styles.iconBoxNeem]}>
-              <Ionicons name="eye-outline" size={18} color={theme.colors.neem} />
+        <View style={styles.statCol}>
+          <Card
+            tone="surface"
+            border="hairline"
+            padding="md"
+            onPress={() => router.push('/(tabs)/watching')}
+            accessibilityLabel={t('tabs.watching')}
+          >
+            <View style={styles.statTop}>
+              <View style={[styles.iconBox, styles.iconBoxNeem]}>
+                <Ionicons name="eye-outline" size={18} color={theme.colors.tertiary} />
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={theme.colors.inkMuted} />
             </View>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.muted} />
-          </View>
-          <Text style={styles.statCount}>{watchCount}</Text>
-          <Text numberOfLines={1} style={styles.statLabel}>
-            {t('tabs.watching')}
-          </Text>
-        </Pressable>
+            <Text variant="headlineLg" color="ink" tabular>
+              {watchCount}
+            </Text>
+            <Text variant="caption" color="inkMuted" numberOfLines={1}>
+              {t('tabs.watching')}
+            </Text>
+          </Card>
+        </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/(tabs)/deadlines')}
-          style={({ pressed }) => [
-            styles.statCard,
-            hasDeadlines ? styles.statCardAlert : null,
-            pressed ? styles.statCardPressed : null,
-          ]}
-        >
-          <View style={styles.statTop}>
-            <View style={[styles.iconBox, styles.iconBoxAccent]}>
-              <Ionicons name="calendar-outline" size={18} color={theme.colors.accent} />
+        <View style={styles.statCol}>
+          <Card
+            tone="surface"
+            border={hasDeadlines ? 'primary' : 'hairline'}
+            padding="md"
+            onPress={() => router.push('/(tabs)/deadlines')}
+            accessibilityLabel={t('tabs.deadlines')}
+          >
+            <View style={styles.statTop}>
+              <View style={[styles.iconBox, styles.iconBoxAccent]}>
+                <Ionicons name="calendar-outline" size={18} color={theme.colors.primary} />
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={theme.colors.inkMuted} />
             </View>
-            <Ionicons name="chevron-forward" size={16} color={theme.colors.muted} />
-          </View>
-          <Text style={[styles.statCount, hasDeadlines ? styles.statCountAlert : null]}>
-            {activeDeadlinesCount}
-          </Text>
-          <Text numberOfLines={1} style={styles.statLabel}>
-            {t('tabs.deadlines')}
-          </Text>
-        </Pressable>
+            <Text variant="headlineLg" color={hasDeadlines ? 'primary' : 'ink'} tabular>
+              {activeDeadlinesCount}
+            </Text>
+            <Text variant="caption" color="inkMuted" numberOfLines={1}>
+              {t('tabs.deadlines')}
+            </Text>
+          </Card>
+        </View>
       </View>
 
       <View style={styles.actionsRow}>
         {quickActions.map((act) => (
-          <Pressable
-            key={act.route}
-            accessibilityRole="button"
-            onPress={() => router.push(act.route)}
-            style={({ pressed }) => [styles.actionBtn, pressed ? styles.statCardPressed : null]}
-          >
-            <Ionicons name={act.icon} size={18} color={act.tint} />
-            <Text numberOfLines={1} style={styles.actionLabel}>
-              {act.label}
-            </Text>
-          </Pressable>
+          <View key={act.route} style={styles.actionCol}>
+            <Card
+              tone="surface"
+              border="hairline"
+              padding="sm"
+              onPress={() => router.push(act.route)}
+              accessibilityLabel={act.label}
+            >
+              <View style={styles.actionInner}>
+                <Ionicons name={act.icon} size={18} color={act.tint} />
+                <Text variant="caption" color="ink" weight="bold" numberOfLines={1} align="center">
+                  {act.label}
+                </Text>
+              </View>
+            </Card>
+          </View>
         ))}
       </View>
     </View>

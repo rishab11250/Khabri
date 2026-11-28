@@ -17,6 +17,8 @@ function persistSettings(s) {
     quietHours: s.quietHours,
     digestTime: s.digestTime,
     readChangeIds: s.readChangeIds,
+    hapticsEnabled: s.hapticsEnabled,
+    reduceMotion: s.reduceMotion,
   });
 }
 
@@ -25,9 +27,11 @@ export const useSettingsStore = create((set, get) => ({
   language: i18n.language || 'en',
   languageChosen: false,
   themePreference: 'system',
-  quietHours: { enabled: false, start: '22:00', end: '07:00', bypassUrgent: true },
+  quietHours: { enabled: false, start: '22:00', end: '07:00', bypassHighUrgent: true },
   digestTime: '08:00',
   readChangeIds: [],
+  hapticsEnabled: true,
+  reduceMotion: false,
   hydrated: false,
 
   hydrateSettings: async () => {
@@ -43,6 +47,8 @@ export const useSettingsStore = create((set, get) => ({
         quietHours: cached.quietHours || get().quietHours,
         digestTime: cached.digestTime || get().digestTime,
         readChangeIds: Array.isArray(cached.readChangeIds) ? cached.readChangeIds : [],
+        hapticsEnabled: cached.hapticsEnabled ?? true,
+        reduceMotion: Boolean(cached.reduceMotion),
         hydrated: true,
       });
     } else {
@@ -77,6 +83,24 @@ export const useSettingsStore = create((set, get) => ({
     if (prev.includes(id)) return;
     const next = [id, ...prev].slice(0, 100);
     set({ readChangeIds: next });
+    persistSettings(get());
+  },
+
+  markManyRead: (ids = []) => {
+    if (!Array.isArray(ids) || ids.length === 0) return;
+    const prev = get().readChangeIds;
+    const merged = Array.from(new Set([...ids, ...prev])).slice(0, 150);
+    set({ readChangeIds: merged });
+    persistSettings(get());
+  },
+
+  setHapticsEnabled: (hapticsEnabled) => {
+    set({ hapticsEnabled: Boolean(hapticsEnabled) });
+    persistSettings(get());
+  },
+
+  setReduceMotion: (reduceMotion) => {
+    set({ reduceMotion: Boolean(reduceMotion) });
     persistSettings(get());
   },
 }));

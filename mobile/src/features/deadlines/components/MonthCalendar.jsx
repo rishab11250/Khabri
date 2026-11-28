@@ -1,41 +1,22 @@
 /**
- * @file Compact 7-column month calendar highlighting active deadline dates.
+ * @file Compact 7-column month calendar highlighting active deadline dates with day-tap preview.
  */
-import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
-import { typeScale } from '@/theme/typography';
+import { Button } from '@/components/Button';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
-import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.md,
-  },
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const createStyles = (theme) => ({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: theme.spacing.md,
-  },
-  navBtn: {
-    minWidth: 44,
-    minHeight: 44,
-    borderRadius: theme.radii.xs,
-    backgroundColor: theme.colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  monthLabel: {
-    ...typeScale.section,
-    color: theme.colors.ink,
-    fontFamily: fonts.headlineSemi,
+    marginBottom: theme.spacing.sm,
   },
   grid: {
     flexDirection: 'row',
@@ -44,22 +25,23 @@ const createStyles = (theme, fonts) => ({
   cell: {
     // 7 weekday columns per row (100 / 7 = ~14.28%).
     width: '14.28%',
-    paddingVertical: 8,
+    paddingVertical: theme.spacing.sm,
     alignItems: 'center',
-    borderRadius: theme.radii.xs,
+    borderRadius: theme.radii.sm,
   },
   cellDue: {
-    backgroundColor: theme.colors.accent,
+    backgroundColor: theme.colors.primary,
   },
-  cellText: {
-    ...typeScale.caption,
-    ...typeScale.tabular,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
+  cellSelected: {
+    borderWidth: theme.borders.double,
+    borderColor: theme.colors.ink,
   },
-  cellTextDue: {
-    color: theme.colors.onAccent,
-    fontFamily: fonts.bodyBold,
+  selectedBox: {
+    marginTop: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
+    borderTopWidth: theme.borders.hairline,
+    borderTopColor: theme.colors.outline,
+    gap: theme.spacing.xs,
   },
 });
 
@@ -72,7 +54,7 @@ const createStyles = (theme, fonts) => ({
  */
 export function MonthCalendar({ deadlines }) {
   const [monthOffset, setMonthOffset] = useState(0);
-  const theme = useTheme();
+  const [selectedDay, setSelectedDay] = useState(null);
   const styles = useStyles(createStyles);
 
   const base = new Date();
@@ -82,13 +64,21 @@ export function MonthCalendar({ deadlines }) {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const startWeekday = viewDate.getDay();
 
-  const dueDays = new Set(
+  const dueByDay = useMemo(() => {
+    const map = new Map();
     deadlines
       .filter((d) => d.status === 'active')
-      .map((d) => new Date(d.dueAt))
-      .filter((dt) => dt.getFullYear() === year && dt.getMonth() === month)
-      .map((dt) => dt.getDate()),
-  );
+      .forEach((d) => {
+        const dt = new Date(d.dueAt);
+        if (dt.getUTCFullYear() === year && dt.getUTCMonth() === month) {
+          const day = dt.getUTCDate();
+          const list = map.get(day) || [];
+          list.push(d);
+          map.set(day, list);
+        }
+      });
+    return map;
+  }, [deadlines, month, year]);
 
   const cells = [
     ...Array.from({ length: startWeekday }, () => null),
@@ -96,37 +86,80 @@ export function MonthCalendar({ deadlines }) {
   ];
 
   const monthLabel = viewDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  const selectedDeadlines = selectedDay ? dueByDay.get(selectedDay) || [] : [];
 
   return (
-    <View style={styles.card}>
+    <Surface tone="surface" border="hairline" padding="md">
       <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setMonthOffset((m) => m - 1)}
-          style={styles.navBtn}
-        >
-          <Ionicons name="chevron-back" size={18} color={theme.colors.ink} />
-        </Pressable>
-        <Text style={styles.monthLabel}>{monthLabel}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setMonthOffset((m) => m + 1)}
-          style={styles.navBtn}
-        >
-          <Ionicons name="chevron-forward" size={18} color={theme.colors.ink} />
-        </Pressable>
+        <Button
+          variant="icon"
+          size="sm"
+          icon="chevron-back"
+          accessibilityLabel="Previous month"
+          onPress={() => {
+            setMonthOffset((m) => m - 1);
+            setSelectedDay(null);
+          }}
+        />
+        <Text variant="title" color="ink">
+          {monthLabel}
+        </Text>
+        <Button
+          variant="icon"
+          size="sm"
+          icon="chevron-forward"
+          accessibilityLabel="Next month"
+          onPress={() => {
+            setMonthOffset((m) => m + 1);
+            setSelectedDay(null);
+          }}
+        />
       </View>
 
       <View style={styles.grid}>
+        {WEEKDAYS.map((dayName) => (
+          <View key={dayName} style={styles.cell}>
+            <Text variant="caption" color="inkMuted" weight="bold">
+              {dayName}
+            </Text>
+          </View>
+        ))}
         {cells.map((day, idx) => {
-          const hasDue = day !== null && dueDays.has(day);
+          const hasDue = day !== null && dueByDay.has(day);
+          const isSelected = day !== null && selectedDay === day;
           return (
-            <View key={idx} style={[styles.cell, hasDue ? styles.cellDue : null]}>
-              <Text style={[styles.cellText, hasDue ? styles.cellTextDue : null]}>{day ?? ''}</Text>
-            </View>
+            <Pressable
+              key={idx}
+              disabled={!day}
+              onPress={() => setSelectedDay(day)}
+              style={[
+                styles.cell,
+                hasDue ? styles.cellDue : null,
+                isSelected ? styles.cellSelected : null,
+              ]}
+            >
+              <Text
+                variant="caption"
+                color={hasDue ? 'onPrimary' : 'ink'}
+                weight={hasDue ? 'bold' : 'regular'}
+                tabular
+              >
+                {day ?? ''}
+              </Text>
+            </Pressable>
           );
         })}
       </View>
-    </View>
+
+      {selectedDeadlines.length > 0 ? (
+        <View style={styles.selectedBox}>
+          {selectedDeadlines.map((d) => (
+            <Text key={d.id} variant="caption" color="primary" weight="bold">
+              • {d.label}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+    </Surface>
   );
 }

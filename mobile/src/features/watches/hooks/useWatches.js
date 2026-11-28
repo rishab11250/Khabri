@@ -38,22 +38,29 @@ export function useWatches() {
   const watches = rawWatches && rawWatches.length > 0 ? rawWatches : (rawWatches ?? cachedWatches);
 
   useEffect(() => {
-    if (rawWatches && rawWatches.length > 0) {
+    if (Array.isArray(rawWatches)) {
       writeJsonCache(WATCHES_CACHE_KEY, rawWatches);
     }
   }, [rawWatches]);
 
   const patchMutation = useMutation({
     mutationFn: ({ id, body }) => api.patchWatch(id, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['watches'] }),
+    onSuccess: () => {
+      setActionError('');
+      queryClient.invalidateQueries({ queryKey: ['watches'] });
+    },
+    onError: (err) => setActionError(err?.message || t('common.errorGeneric')),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.deleteWatch(id),
     onSuccess: () => {
+      setActionError('');
       queryClient.invalidateQueries({ queryKey: ['watches'] });
       queryClient.invalidateQueries({ queryKey: ['feed'] });
+      queryClient.invalidateQueries({ queryKey: ['catalog'] });
     },
+    onError: (err) => setActionError(err?.message || t('common.errorGeneric')),
   });
 
   const refreshMutation = useMutation({
@@ -69,9 +76,12 @@ export function useWatches() {
   return {
     watches,
     isLoading: watchesQuery.isLoading,
+    isError: watchesQuery.isError,
+    errorMessage: watchesQuery.error?.message,
     isRefetching: watchesQuery.isRefetching,
     refetch: watchesQuery.refetch,
     actionError,
+    refreshingWatchId: refreshMutation.isPending ? refreshMutation.variables : null,
     toggleMute: (item) => patchMutation.mutate({ id: item.id, body: { muted: !item.muted } }),
     togglePriority: (item) =>
       patchMutation.mutate({

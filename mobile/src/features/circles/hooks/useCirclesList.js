@@ -43,6 +43,8 @@ export function useCirclesList() {
     error,
     circles: circlesQuery.data?.circles ?? [],
     isLoading: circlesQuery.isLoading,
+    isError: circlesQuery.isError,
+    errorMessage: circlesQuery.error?.message,
     isRefetching: circlesQuery.isRefetching,
     refetch: circlesQuery.refetch,
     isCreating: createMutation.isPending,

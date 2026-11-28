@@ -1,13 +1,13 @@
 /**
- * @file Horizontal scope pill bar for filtering Ask Khabri queries across all or one watched source.
+ * @file Horizontal scope FilterChip bar for filtering Ask Khabri queries across all or one watched source.
  */
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text } from 'react-native';
+import { ScrollView } from 'react-native';
 
-import { typeScale } from '@/theme/typography';
+import { FilterChip } from '@/components/Chip';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   scroll: {
     flexGrow: 0,
     flexShrink: 0,
@@ -16,28 +16,7 @@ const createStyles = (theme, fonts) => ({
   scrollContent: {
     gap: theme.spacing.xs,
     alignItems: 'center',
-  },
-  pill: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.pill,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: 8,
-    minHeight: 38,
-    justifyContent: 'center',
-  },
-  pillActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
-  },
-  pillText: {
-    ...typeScale.caption,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
-  },
-  pillTextActive: {
-    color: theme.colors.onAccent,
+    paddingRight: theme.spacing.md,
   },
 });
 
@@ -66,21 +45,14 @@ export function AskScopeFilter({ scope, watches, onSelect }) {
       style={styles.scroll}
       contentContainerStyle={styles.scrollContent}
     >
-      {items.map((item) => {
-        const active = scope === item.id;
-        return (
-          <Pressable
-            key={item.id}
-            accessibilityRole="button"
-            onPress={() => onSelect(item.id)}
-            style={[styles.pill, active ? styles.pillActive : null]}
-          >
-            <Text style={[styles.pillText, active ? styles.pillTextActive : null]}>
-              {item.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {items.map((item) => (
+        <FilterChip
+          key={item.id}
+          label={item.label}
+          selected={scope === item.id}
+          onPress={() => onSelect(item.id)}
+        />
+      ))}
     </ScrollView>
   );
 }

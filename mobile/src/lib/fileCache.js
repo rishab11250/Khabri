@@ -34,20 +34,19 @@ export async function readJsonCache(filename, fallback = null) {
  * @param {*} data - JSON-serializable state to persist.
  * @returns {Promise<void>}
  */
-export function writeJsonCache(filename, data) {
+export async function writeJsonCache(filename, data) {
   try {
     const serialized = JSON.stringify(data);
     if (Platform.OS === 'web') {
       globalThis.localStorage?.setItem(`khabri:${filename}`, serialized);
-      return Promise.resolve();
+      return;
     }
     const file = new File(Paths.document, filename);
     if (!file.exists) {
       file.create({ intermediates: true });
     }
-    file.write(serialized);
+    await file.write(serialized);
   } catch {
     // Non-fatal local cache failure
   }
-  return Promise.resolve();
 }

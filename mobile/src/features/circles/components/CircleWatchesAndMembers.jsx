@@ -1,44 +1,24 @@
 /**
  * @file Shared watches list, watch-add shortcuts, and Circle member roster section.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { SectionHeader } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { typeScale } from '@/theme/typography';
+import { Button } from '@/components/Button';
+import { SectionHeader } from '@/components/Header';
+import { ListRow } from '@/components/ListRow';
+import { SourceAvatar } from '@/components/SourceAvatar';
+import { Surface } from '@/components/Surface';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  watchCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
+const createStyles = (theme) => ({
+  group: {
+    gap: theme.spacing.sm,
+  },
+  listCard: {
+    borderRadius: theme.radii.lg,
     borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-    gap: 4,
-  },
-  itemTitle: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
-  },
-  itemMeta: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  addSection: {
-    gap: theme.spacing.xs,
-  },
-  memberCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    borderColor: theme.colors.outline,
+    overflow: 'hidden',
   },
 });
 
@@ -66,53 +46,68 @@ export function CircleWatchesAndMembers({
 
   return (
     <>
-      <SectionHeader label={t('circles.sharedWatches')} />
-      {circle.watches.map((w) => (
-        <View key={w.id} style={styles.watchCard}>
-          <Text style={styles.itemTitle}>{w.name}</Text>
-          <Text style={styles.itemMeta}>
-            {w.category} · {w.state}
-          </Text>
-        </View>
-      ))}
+      <View style={styles.group}>
+        <SectionHeader title={t('circles.sharedWatches')} />
+        {circle.watches.length > 0 ? (
+          <Surface tone="surface" border="hairline" padding="none">
+            {circle.watches.map((w, idx) => (
+              <ListRow
+                key={w.id}
+                title={w.name}
+                subtitle={`${w.category} · ${w.state}`}
+                leading={<SourceAvatar name={w.name} url={w.url} size="sm" />}
+                divider={idx < circle.watches.length - 1}
+              />
+            ))}
+          </Surface>
+        ) : null}
+      </View>
 
       {userWatches.length > 0 ? (
-        <View style={styles.addSection}>
-          <SectionHeader label={t('circles.addFromWatching')} />
+        <View style={styles.group}>
+          <SectionHeader title={t('circles.addFromWatching')} />
           {userWatches
             .filter((uw) => !circle.watches.some((cw) => cw.id === uw.sourceId))
             .slice(0, 5)
             .map((uw) => (
-              <NewspaperButton
+              <Button
                 key={uw.id}
                 size="sm"
-                variant="card"
+                variant="tonal"
                 icon="add"
                 disabled={isAddingWatch}
                 label={uw.title}
                 onPress={() => onAddWatch(uw.sourceId)}
+                fullWidth
               />
             ))}
         </View>
       ) : null}
 
-      <SectionHeader label={t('circles.membersTitle', { count: circle.memberCount })} />
-      {circle.members.map((m) => (
-        <View key={m.userId} style={styles.memberCard}>
-          <View>
-            <Text style={styles.itemTitle}>{m.name}</Text>
-            <Text style={styles.itemMeta}>{m.role}</Text>
-          </View>
-          {circle.role === 'owner' && m.role !== 'owner' ? (
-            <NewspaperButton
-              size="sm"
-              variant="secondary"
-              label={t('watching.remove')}
-              onPress={() => onRemoveMember(m.userId)}
+      <View style={styles.group}>
+        <SectionHeader title={t('circles.membersTitle', { count: circle.memberCount })} />
+        <Surface tone="surface" border="hairline" padding="none">
+          {circle.members.map((m, idx) => (
+            <ListRow
+              key={m.userId}
+              title={m.name}
+              subtitle={m.role}
+              leading={<SourceAvatar name={m.name} size="sm" />}
+              divider={idx < circle.members.length - 1}
+              trailing={
+                circle.role === 'owner' && m.role !== 'owner' ? (
+                  <Button
+                    size="sm"
+                    variant="outlined"
+                    label={t('watching.remove')}
+                    onPress={() => onRemoveMember(m.userId)}
+                  />
+                ) : null
+              }
             />
-          ) : null}
-        </View>
-      ))}
+          ))}
+        </Surface>
+      </View>
     </>
   );
 }

@@ -1,16 +1,22 @@
 /**
- * @file Editorial Khabar news card presenting source trust, before/after diff, impact, and why-it-matters.
+ * @file Editorial Khabar news card presenting source trust, before/after diff, impact, and swipe actions.
  */
+import { Ionicons } from '@expo/vector-icons';
+import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
+import { Card } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import {
   KhabarCardDiff,
   KhabarCardFooter,
   KhabarCardHeader,
 } from '@/features/changes/components/KhabarCardParts';
-import { typeScale } from '@/theme/typography';
+import { triggerHaptic } from '@/lib/haptics';
 import { useStyles } from '@/theme/useStyles';
+import { useTheme } from '@/theme/useTheme';
 
 function formatRelativeTime(iso) {
   if (!iso) return '';
@@ -28,7 +34,7 @@ function deriveHeadline(card) {
     return explicit.trim();
   }
   const source = (card?.after || '').trim();
-  if (!source) return card?.sourceName || '';
+  if (!source) return card?.source?.name || card?.sourceName || '';
   const firstSentence = source.split(/(?<=[.?!।\n])\s+/)[0] || source;
   if (firstSentence.length <= 90) return firstSentence;
   const truncated = firstSentence.slice(0, 90);
@@ -36,39 +42,39 @@ function deriveHeadline(card) {
   return (lastSpace > 40 ? truncated.slice(0, lastSpace) : truncated).trim();
 }
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
+const createStyles = (theme) => ({
+  wrapper: {
     marginBottom: theme.spacing.md,
-    overflow: 'hidden',
-  },
-  cardHigh: {
-    borderColor: theme.colors.accent,
-  },
-  cardPressed: {
-    opacity: 0.92,
-    transform: [{ scale: 0.99 }],
   },
   leadBar: {
     height: 4,
-    backgroundColor: theme.colors.accent,
+    backgroundColor: theme.colors.primary,
+    marginHorizontal: -theme.spacing.lg,
+    marginTop: -theme.spacing.lg,
+    marginBottom: theme.spacing.md,
   },
-  content: {
-    padding: theme.spacing.lg,
+  body: {
     gap: theme.spacing.md,
   },
-  headline: {
-    ...typeScale.title,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
+  swipeLeft: {
+    backgroundColor: theme.colors.tertiaryContainer,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 92,
+    borderRadius: theme.radii.lg,
+    marginRight: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    gap: theme.spacing.xs,
   },
-  headlineLead: {
-    ...typeScale.leadTitle,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
+  swipeRight: {
+    backgroundColor: theme.colors.warningContainer,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 92,
+    borderRadius: theme.radii.lg,
+    marginLeft: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    gap: theme.spacing.xs,
   },
 });
 
@@ -81,11 +87,25 @@ const createStyles = (theme, fonts) => ({
  * @param {boolean} [props.compact=true] - Truncates text to two lines when true and not lead.
  * @param {boolean} [props.lead=false] - Highlights card as the top edition story with an accent bar.
  * @param {string} [props.overrideWhy] - Translated "why it matters" string replacing the default analysis.
+ * @param {number} [props.index] - Optional list index driving first-8 staggered entrance.
+ * @param {Function} [props.onSwipeRead] - Optional right-swipe handler to mark read.
+ * @param {Function} [props.onSwipeMute] - Optional left-swipe handler to mute source.
  * @returns {JSX.Element} Khabar card container.
  */
-export function KhabarCard({ card, onPress, compact = true, lead = false, overrideWhy }) {
+export function KhabarCard({
+  card,
+  onPress,
+  compact = true,
+  lead = false,
+  overrideWhy,
+  index,
+  onSwipeRead,
+  onSwipeMute,
+}) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const styles = useStyles(createStyles);
+  const swipeableRef = useRef(null);
 
   const trust = card.trust ?? 'OFFICIAL';
   const impact = card.impact ?? 'LOW';
@@ -94,32 +114,72 @@ export function KhabarCard({ card, onPress, compact = true, lead = false, overri
   const headline = deriveHeadline(card);
   const timeAgo = formatRelativeTime(card.detectedAt);
   const whyText = overrideWhy || card.analysis?.why;
-  const Container = onPress ? Pressable : View;
 
-  return (
-    <Container
-      accessibilityRole={onPress ? 'button' : undefined}
+  const renderLeftActions = useCallback(() => {
+    if (!onSwipeRead) return null;
+    return (
+      <Pressable
+        onPress={() => {
+          triggerHaptic('success');
+          swipeableRef.current?.close();
+          onSwipeRead(card);
+        }}
+        style={styles.swipeLeft}
+        accessibilityRole="button"
+        accessibilityLabel="Mark read"
+      >
+        <Ionicons name="checkmark-done-outline" size={20} color={theme.colors.tertiary} />
+        <Text variant="caption" color="tertiary" weight="bold">
+          {t('deadlines.markDone')}
+        </Text>
+      </Pressable>
+    );
+  }, [card, onSwipeRead, styles.swipeLeft, t, theme.colors.tertiary]);
+
+  const renderRightActions = useCallback(() => {
+    if (!onSwipeMute) return null;
+    return (
+      <Pressable
+        onPress={() => {
+          triggerHaptic('warning');
+          swipeableRef.current?.close();
+          onSwipeMute(card);
+        }}
+        style={styles.swipeRight}
+        accessibilityRole="button"
+        accessibilityLabel={t('watching.mute')}
+      >
+        <Ionicons name="notifications-off-outline" size={20} color={theme.colors.warning} />
+        <Text variant="caption" color="warning" weight="bold">
+          {t('watching.mute')}
+        </Text>
+      </Pressable>
+    );
+  }, [card, onSwipeMute, styles.swipeRight, t, theme.colors.warning]);
+
+  const cardElement = (
+    <Card
+      tone="surface"
+      border={isHigh ? 'primary' : 'hairline'}
+      padding="md"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        isHigh ? styles.cardHigh : null,
-        pressed && onPress ? styles.cardPressed : null,
-      ]}
+      accessibilityLabel={headline}
     >
       {lead ? <View style={styles.leadBar} /> : null}
-
-      <View style={styles.content}>
+      <View style={styles.body}>
         <KhabarCardHeader
           trust={trust}
-          sourceName={card.sourceName}
+          sourceName={card.source?.name || card.sourceName}
+          sourceUrl={card.source?.url || card.sourceUrl || card.evidence?.[0]?.url}
           timeAgo={timeAgo}
           impact={impact}
           t={t}
         />
 
         <Text
+          variant={lead ? 'headlineLg' : 'title'}
+          color="ink"
           numberOfLines={isCompact ? 2 : undefined}
-          style={lead ? styles.headlineLead : styles.headline}
         >
           {headline}
         </Text>
@@ -140,6 +200,26 @@ export function KhabarCard({ card, onPress, compact = true, lead = false, overri
           t={t}
         />
       </View>
-    </Container>
+    </Card>
   );
+
+  const swipeWrapped =
+    onSwipeRead || onSwipeMute ? (
+      <ReanimatedSwipeable
+        ref={swipeableRef}
+        friction={2}
+        activeOffsetX={[-20, 20]}
+        failOffsetY={[-10, 10]}
+        overshootLeft={false}
+        overshootRight={false}
+        renderLeftActions={onSwipeRead ? renderLeftActions : undefined}
+        renderRightActions={onSwipeMute ? renderRightActions : undefined}
+      >
+        {cardElement}
+      </ReanimatedSwipeable>
+    ) : (
+      cardElement
+    );
+
+  return <View style={styles.wrapper}>{swipeWrapped}</View>;
 }

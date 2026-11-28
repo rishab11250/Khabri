@@ -1,11 +1,13 @@
 /**
  * Synchronizes Me-tab language, theme, digest schedule, and quiet-hours edits with local storage and `/v1/me`.
  */
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '@/lib/api';
 import { isApiConfigured } from '@/lib/env';
+import { writeJsonCache } from '@/lib/fileCache';
 import { supabase } from '@/lib/supabase';
 import { useSessionStore } from '@/store/session';
 import { useSettingsStore } from '@/store/settings';
@@ -18,6 +20,7 @@ import { useSettingsStore } from '@/store/settings';
 export function useMeSettings() {
   const { t } = useTranslation();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const {
     language,
     setLanguage,
@@ -52,7 +55,7 @@ export function useMeSettings() {
   };
 
   const handleToggleBypassUrgent = async () => {
-    const next = { ...quietHours, bypassUrgent: !quietHours.bypassUrgent };
+    const next = { ...quietHours, bypassHighUrgent: !quietHours.bypassHighUrgent };
     setQuietHours(next);
     await patchRemote({ quietHours: next });
   };
@@ -66,6 +69,12 @@ export function useMeSettings() {
     if (supabase) {
       await supabase.auth.signOut();
     }
+    queryClient.clear();
+    await Promise.allSettled([
+      writeJsonCache('feed-cache.json', []),
+      writeJsonCache('watches-cache.json', []),
+      writeJsonCache('deadlines-cache.json', []),
+    ]);
     clearSession();
     router.replace('/(auth)/sign-in');
   };
@@ -83,6 +92,9 @@ export function useMeSettings() {
     { label: t('circles.title'), icon: 'people-outline', route: '/circles' },
     { label: t('ask.title'), icon: 'sparkles-outline', route: '/ask' },
     { label: t('about.title'), icon: 'information-circle-outline', route: '/about' },
+    ...(__DEV__
+      ? [{ label: t('me.devGallery'), icon: 'color-palette-outline', route: '/__gallery' }]
+      : []),
   ];
 
   return {

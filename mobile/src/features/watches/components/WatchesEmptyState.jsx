@@ -1,88 +1,64 @@
 /**
- * @file Empty/loading placeholder card for the Watching tab directing users to Discover.
+ * @file Skeleton loading and Kabootar empty placeholder for the Watching tab.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Kabootar } from '@/components/Kabootar';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { typeScale } from '@/theme/typography';
+import { RowSkeleton } from '@/components/Skeleton';
+import { EmptyState, ErrorState } from '@/components/StateViews';
+import { Surface } from '@/components/Surface';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  loadingCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.xl,
-    alignItems: 'center',
-  },
-  loadingText: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  emptyCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.lg,
-    padding: theme.spacing.xl,
-    alignItems: 'center',
-    gap: theme.spacing.md,
-  },
-  mascotWrap: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    backgroundColor: theme.colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyText: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-    textAlign: 'center',
-  },
-  ctaWrap: {
-    width: '100%',
+const createStyles = (theme) => ({
+  skeletonBox: {
+    gap: theme.spacing.xs,
   },
 });
 
 /**
- * Renders loading copy or an illustrated empty state prompting users to add watches.
+ * Renders row skeletons while loading, an ErrorState on fetch failure, or a sleeping-Kabootar empty state.
  *
  * @param {object} props - Component props.
  * @param {Function} props.t - Translation helper.
  * @param {boolean} props.isLoading - Shows loading placeholder when true.
+ * @param {boolean} [props.isError] - Shows retryable error card when true.
+ * @param {string} [props.errorMessage] - Optional error message.
+ * @param {Function} [props.onRetry] - Retry callback for error state.
  * @param {Function} props.onBrowseDiscover - Navigates to the Discover tab.
- * @returns {JSX.Element} Loading or empty card.
+ * @returns {JSX.Element} Loading, error, or empty card.
  */
-export function WatchesEmptyState({ t, isLoading, onBrowseDiscover }) {
+export function WatchesEmptyState({ t, isLoading, isError, errorMessage, onRetry, onBrowseDiscover }) {
   const styles = useStyles(createStyles);
 
   if (isLoading) {
     return (
-      <View style={styles.loadingCard}>
-        <Text style={styles.loadingText}>{t('common.loading')}</Text>
-      </View>
+      <Surface tone="surface" border="hairline" padding="md">
+        <View style={styles.skeletonBox}>
+          <RowSkeleton />
+          <RowSkeleton />
+          <RowSkeleton />
+        </View>
+      </Surface>
+    );
+  }
+
+  if (isError) {
+    return (
+      <ErrorState
+        title={t('common.error')}
+        description={errorMessage}
+        actionLabel={t('common.retry')}
+        onAction={onRetry}
+      />
     );
   }
 
   return (
-    <View style={styles.emptyCard}>
-      <View style={styles.mascotWrap}>
-        <Kabootar size={56} />
-      </View>
-      <Text style={styles.emptyText}>{t('watching.empty')}</Text>
-      <View style={styles.ctaWrap}>
-        <NewspaperButton
-          icon="compass-outline"
-          label={t('tabs.discover')}
-          onPress={onBrowseDiscover}
-        />
-      </View>
-    </View>
+    <EmptyState
+      pose="sleeping"
+      title={t('watching.title')}
+      description={t('watching.empty')}
+      actionLabel={t('tabs.discover')}
+      onAction={onBrowseDiscover}
+    />
   );
 }

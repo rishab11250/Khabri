@@ -8,7 +8,7 @@ import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { api } from '@/lib/api';
 import { isApiConfigured } from '@/lib/env';
@@ -89,14 +89,17 @@ function useNotificationDeepLinks() {
   const router = useRouter();
 
   useEffect(() => {
+    if (Platform.OS === 'web') return undefined;
     let active = true;
-    Notifications.getLastNotificationResponseAsync().then((response) => {
-      if (!active || !response) return;
-      const changeId = extractChangeIdFromResponse(response);
-      if (changeId) {
-        router.push(`/change/${changeId}`);
-      }
-    });
+    Notifications.getLastNotificationResponseAsync()
+      .then((response) => {
+        if (!active || !response) return;
+        const changeId = extractChangeIdFromResponse(response);
+        if (changeId) {
+          router.push(`/change/${changeId}`);
+        }
+      })
+      .catch(() => {});
 
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const changeId = extractChangeIdFromResponse(response);

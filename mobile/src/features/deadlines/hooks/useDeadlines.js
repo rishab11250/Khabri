@@ -48,7 +48,7 @@ export function useDeadlines() {
     rawDeadlines && rawDeadlines.length > 0 ? rawDeadlines : (rawDeadlines ?? cachedDeadlines);
 
   useEffect(() => {
-    if (rawDeadlines && rawDeadlines.length > 0) {
+    if (Array.isArray(rawDeadlines)) {
       writeJsonCache(DEADLINES_CACHE_KEY, rawDeadlines);
       syncDeadlineReminders(rawDeadlines);
     }
@@ -90,12 +90,20 @@ export function useDeadlines() {
 
   const patchMutation = useMutation({
     mutationFn: ({ id, body }) => api.patchDeadline(id, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['deadlines'] }),
+    onSuccess: () => {
+      setStatusError('');
+      queryClient.invalidateQueries({ queryKey: ['deadlines'] });
+    },
+    onError: (err) => setStatusError(err?.message || t('common.errorGeneric')),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.deleteDeadline(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['deadlines'] }),
+    onSuccess: () => {
+      setStatusError('');
+      queryClient.invalidateQueries({ queryKey: ['deadlines'] });
+    },
+    onError: (err) => setStatusError(err?.message || t('common.errorGeneric')),
   });
 
   const handleAddCalendar = async (item) => {
@@ -127,6 +135,8 @@ export function useDeadlines() {
   return {
     deadlines,
     isLoading: deadlinesQuery.isLoading,
+    isError: deadlinesQuery.isError,
+    errorMessage: deadlinesQuery.error?.message,
     isRefetching: deadlinesQuery.isRefetching,
     refetch: deadlinesQuery.refetch,
     viewMode,

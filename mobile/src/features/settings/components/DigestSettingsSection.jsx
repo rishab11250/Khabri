@@ -1,69 +1,22 @@
 /**
- * @file Daily digest schedule picker and quiet-hours / urgent-bypass controls.
+ * @file Daily digest schedule picker and quiet-hours / urgent-bypass SwitchRow controls.
  */
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { SectionHeader } from '@/components/Masthead';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { SegmentedOptionBar } from '@/features/settings/components/SegmentedOptionBar';
+import { SectionHeader } from '@/components/Header';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { Surface } from '@/components/Surface';
+import { SwitchRow } from '@/components/SwitchRow';
+import { Text } from '@/components/Text';
 import { DIGEST_TIMES } from '@/features/settings/constants';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
-import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   root: {
-    gap: theme.spacing.sm,
-    marginBottom: theme.spacing.xl,
-  },
-  helpText: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.sm,
-    marginTop: theme.spacing.xs,
-  },
-  quietRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     gap: theme.spacing.md,
   },
-  quietTextCol: {
-    flex: 1,
-  },
-  quietTitle: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
-  },
-  quietHours: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  bypassRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  group: {
     gap: theme.spacing.sm,
-    paddingTop: theme.spacing.sm,
-    minHeight: 40,
-    borderTopWidth: theme.borders.hairline,
-    borderTopColor: theme.colors.ruleSubtle,
-  },
-  bypassText: {
-    ...typeScale.caption,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
-    flex: 1,
   },
 });
 
@@ -87,54 +40,42 @@ export function DigestSettingsSection({
   onToggleQuietHours,
   onToggleBypassUrgent,
 }) {
-  const theme = useTheme();
   const styles = useStyles(createStyles);
 
   return (
-    <>
-      <SectionHeader label={t('me.digestSection')} />
-      <View style={styles.root}>
-        <Text style={styles.helpText}>{t('me.digestTimeHelp')}</Text>
-        <SegmentedOptionBar
-          options={DIGEST_TIMES.map((d) => ({ key: d.time, label: d.label }))}
+    <View style={styles.root}>
+      <SectionHeader title={t('me.digestSection')} />
+      <View style={styles.group}>
+        <Text variant="caption" color="inkMuted">
+          {t('me.digestTimeHelp')}
+        </Text>
+        <SegmentedControl
+          options={DIGEST_TIMES.map((d) => ({ value: d.time, label: d.label }))}
           value={digestTime}
-          onSelect={onSelectDigestTime}
-          tabular
+          onChange={onSelectDigestTime}
+          accessibilityLabel={t('me.digestSection')}
         />
-
-        <View style={styles.card}>
-          <View style={styles.quietRow}>
-            <View style={styles.quietTextCol}>
-              <Text style={styles.quietTitle}>{t('me.quietHoursTitle')}</Text>
-              <Text style={styles.quietHours}>
-                {t('me.quietHoursHours', { start: quietHours.start, end: quietHours.end })}
-              </Text>
-            </View>
-            <NewspaperButton
-              size="sm"
-              variant={quietHours.enabled ? 'primary' : 'secondary'}
-              label={quietHours.enabled ? t('common.enabled') : t('common.disabled')}
-              onPress={onToggleQuietHours}
-            />
-          </View>
-
-          {quietHours.enabled ? (
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: quietHours.bypassUrgent }}
-              onPress={onToggleBypassUrgent}
-              style={styles.bypassRow}
-            >
-              <Ionicons
-                name={quietHours.bypassUrgent ? 'checkbox' : 'square-outline'}
-                size={20}
-                color={quietHours.bypassUrgent ? theme.colors.accent : theme.colors.muted}
-              />
-              <Text style={styles.bypassText}>{t('me.quietHoursBypass')}</Text>
-            </Pressable>
-          ) : null}
-        </View>
       </View>
-    </>
+
+      <Surface tone="surface" border="hairline" padding="none">
+        <SwitchRow
+          label={t('me.quietHoursTitle')}
+          description={t('me.quietHoursHours', { start: quietHours.start, end: quietHours.end })}
+          icon="moon-outline"
+          value={quietHours.enabled}
+          onValueChange={onToggleQuietHours}
+          divider={quietHours.enabled}
+        />
+        {quietHours.enabled ? (
+          <SwitchRow
+            label={t('me.quietHoursBypass')}
+            icon="alarm-outline"
+            value={quietHours.bypassHighUrgent}
+            onValueChange={onToggleBypassUrgent}
+            divider={false}
+          />
+        ) : null}
+      </Surface>
+    </View>
   );
 }

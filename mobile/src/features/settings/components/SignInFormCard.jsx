@@ -1,33 +1,30 @@
 /**
  * @file Controlled email/password sign-in form card backed by React Hook Form.
  */
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { FormField } from '@/components/FormField';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { typeScale } from '@/theme/typography';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
+import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.lg,
-    padding: theme.spacing.lg,
-  },
+const createStyles = (theme) => ({
   title: {
-    ...typeScale.title,
-    color: theme.colors.ink,
-    fontFamily: fonts.headlineSemi,
     marginBottom: theme.spacing.lg,
   },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
+  errorWrap: {
     marginBottom: theme.spacing.md,
+  },
+  eyeBtn: {
+    width: theme.touchTarget.minSize,
+    height: theme.touchTarget.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
@@ -44,11 +41,15 @@ const createStyles = (theme, fonts) => ({
  * @returns {JSX.Element} Sign-in form card.
  */
 export function SignInFormCard({ control, errors, isSubmitting, submitError, onSubmit, t }) {
+  const theme = useTheme();
   const styles = useStyles(createStyles);
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{t('auth.signInTitle')}</Text>
+    <Surface tone="surface" border="hairline" padding="lg">
+      <Text variant="headline" color="ink" style={styles.title}>
+        {t('auth.signInTitle')}
+      </Text>
 
       <Controller
         control={control}
@@ -74,23 +75,47 @@ export function SignInFormCard({ control, errors, isSubmitting, submitError, onS
           <FormField
             label={t('auth.passwordLabel')}
             placeholder={t('auth.passwordPlaceholder')}
-            secureTextEntry
+            secureTextEntry={!showPassword}
             autoComplete="password"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
             error={errors.password?.message}
+            trailing={
+              <Pressable
+                onPress={() => setShowPassword((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityLabel={t('auth.passwordLabel')}
+                style={styles.eyeBtn}
+              >
+                <Ionicons
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color={theme.colors.inkMuted}
+                />
+              </Pressable>
+            }
           />
         )}
       />
 
-      {submitError ? <Text style={styles.errorText}>{submitError}</Text> : null}
+      {submitError ? (
+        <View style={styles.errorWrap}>
+          <Text variant="caption" color="primary" weight="medium">
+            {submitError}
+          </Text>
+        </View>
+      ) : null}
 
-      <NewspaperButton
-        label={isSubmitting ? t('common.loading') : t('auth.signInButton')}
+      <Button
+        variant="filled"
+        size="lg"
+        fullWidth
+        loading={isSubmitting}
         disabled={isSubmitting}
+        label={isSubmitting ? t('common.loading') : t('auth.signInButton')}
         onPress={onSubmit}
       />
-    </View>
+    </Surface>
   );
 }

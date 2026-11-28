@@ -16,7 +16,11 @@
     "setupMissingBody": "Add EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY, and EXPO_PUBLIC_API_URL to mobile/.env.",
     "offlineBanner": "Offline mode · Showing cached notices",
     "enabled": "Enabled",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "clear": "Clear",
+    "undo": "Undo",
+    "dismiss": "Dismiss",
+    "close": "Close"
   },
   "auth": {
     "signInTitle": "Sign in to Khabri",
@@ -84,7 +88,11 @@
     "dateline": "{{state}} · {{date}}",
     "emptyTitle": "Sab shaant hai. Koi nayi khabar nahi.",
     "emptySubtitle": "Add an official exam, recruitment, or scholarship page from Discover to start watching.",
-    "loadMore": "Load older khabar"
+    "loadMore": "Load older khabar",
+    "filterUnread": "Unread",
+    "caughtUp": "You're caught up — 0 unread",
+    "markAllRead": "Mark all read",
+    "clearFilter": "Clear filter"
   },
   "card": {
     "unknownSource": "Official Source",
@@ -99,7 +107,15 @@
     "deadlineSaved": "Deadline saved to ledger.",
     "shareCard": "Share Khabar Card",
     "exportPdf": "Export PDF",
-    "explainIn": "Samjhao (Language)"
+    "explainIn": "Samjhao (Language)",
+    "impactHigh": "High",
+    "impactMedium": "Medium",
+    "impactLow": "Low",
+    "trustOfficial": "Official",
+    "trustReported": "Reported",
+    "trustUnverified": "Unverified",
+    "historyTitle": "Recent updates",
+    "openSource": "Open official notice"
   },
   "watching": {
     "title": "Watching",
@@ -107,6 +123,9 @@
     "lastChecked": "Checked: {{time}}",
     "neverChecked": "Pending first check",
     "unsupported": "Needs JS (use Search watch)",
+    "sectionAttention": "Needs attention",
+    "sectionActive": "Active",
+    "confirmRemove": "Stop watching this source? Existing saved cards stay in your history.",
     "mute": "Mute",
     "muted": "Muted",
     "instant": "Instant",
@@ -125,6 +144,9 @@
     "invalidDate": "Enter date as YYYY-MM-DD.",
     "labelRequired": "Enter a deadline title.",
     "dueToday": "Due today",
+    "today": "Today",
+    "daysLeft": "{{count}}d left",
+    "passed": "{{count}}d ago",
     "expired": "Passed",
     "movedFrom": "Moved from {{old}} -> {{next}}",
     "addToCalendar": "Add to calendar",
@@ -132,7 +154,8 @@
     "markDone": "Done",
     "reopen": "Reopen",
     "remindersActive": "Local alerts set for T-7, T-1 & T-0",
-    "exportCsv": "Export CSV"
+    "exportCsv": "Export CSV",
+    "confirmRemove": "Delete this deadline and cancel its reminders?"
   },
   "discover": {
     "title": "Discover",
@@ -209,7 +232,15 @@
     "digestTimeHelp": "Receive one consolidated daily edition at:",
     "quietHoursTitle": "Quiet Hours (Night silence)",
     "quietHoursHours": "{{start}} to {{end}}",
-    "quietHoursBypass": "Allow urgent notices (< 24h deadline) to alert"
+    "quietHoursBypass": "Allow urgent notices (< 24h deadline) to alert",
+    "hapticFeedback": "Haptic feedback",
+    "reduceMotion": "Reduce motion",
+    "devGallery": "UI Component Gallery (Dev)"
+  },
+  "gallery": {
+    "title": "Component Gallery",
+    "impact": "Impact",
+    "trust": "Trust"
   },
   "about": {
     "title": "About & Disclaimers",

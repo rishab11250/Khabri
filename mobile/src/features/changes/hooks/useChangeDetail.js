@@ -131,7 +131,10 @@ export function useChangeDetail(id) {
   const handleExportPdf = async () => {
     setActionError('');
     try {
-      await exportChangePdf(card, card.sourceName || t('card.unknownSource'));
+      await exportChangePdf(
+        card,
+        card.source?.name || card.sourceName || t('card.unknownSource'),
+      );
     } catch (err) {
       setActionError(err?.message || t('common.errorGeneric'));
     }

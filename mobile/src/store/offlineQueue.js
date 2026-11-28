@@ -50,7 +50,7 @@ export const useOfflineQueueStore = create((set, get) => ({
     for (const action of current) {
       try {
         if (action.type === 'checklist') {
-          await api.patchChecklist(action.id, { done: action.done });
+          await api.patchChecklist(action.id, action.done);
           replayed += 1;
         } else if (action.type === 'watch_create') {
           await api.createWatch(action.body);

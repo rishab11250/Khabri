@@ -2,61 +2,29 @@
  * @file User avatar monogram, account email, and selected state summary card for settings.
  */
 import { Ionicons } from '@expo/vector-icons';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { typeScale } from '@/theme/typography';
+import { SourceAvatar } from '@/components/SourceAvatar';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.xl,
+const createStyles = (theme) => ({
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.md,
   },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: theme.colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    ...typeScale.leadTitle,
-    color: theme.colors.onAccent,
-    fontFamily: fonts.headline,
-  },
   infoCol: {
     flex: 1,
-    gap: 2,
-  },
-  name: {
-    ...typeScale.section,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
-  },
-  email: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
+    flexShrink: 1,
+    gap: theme.spacing.xs,
   },
   stateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
-  },
-  stateText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyBold,
+    gap: theme.spacing.xs,
   },
 });
 
@@ -75,24 +43,26 @@ export function ProfileSummaryCard({ profile, userEmail, avatarInitial, t }) {
   const styles = useStyles(createStyles);
 
   return (
-    <View style={styles.card}>
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{avatarInitial}</Text>
+    <Surface tone="surface" border="hairline" padding="md">
+      <View style={styles.row}>
+        <SourceAvatar name={profile?.name || avatarInitial || 'K'} size="lg" />
+        <View style={styles.infoCol}>
+          <Text variant="title" color="ink" numberOfLines={1}>
+            {profile?.name || userEmail}
+          </Text>
+          <Text variant="caption" color="inkMuted" numberOfLines={1}>
+            {userEmail}
+          </Text>
+          {profile?.state ? (
+            <View style={styles.stateRow}>
+              <Ionicons name="location-outline" size={14} color={theme.colors.primary} />
+              <Text variant="caption" color="primary" weight="bold">
+                {t('me.stateLabel', { state: profile.state })}
+              </Text>
+            </View>
+          ) : null}
+        </View>
       </View>
-      <View style={styles.infoCol}>
-        <Text numberOfLines={1} style={styles.name}>
-          {profile?.name || userEmail}
-        </Text>
-        <Text numberOfLines={1} style={styles.email}>
-          {userEmail}
-        </Text>
-        {profile?.state ? (
-          <View style={styles.stateRow}>
-            <Ionicons name="location-outline" size={13} color={theme.colors.accent} />
-            <Text style={styles.stateText}>{t('me.stateLabel', { state: profile.state })}</Text>
-          </View>
-        ) : null}
-      </View>
-    </View>
+    </Surface>
   );
 }

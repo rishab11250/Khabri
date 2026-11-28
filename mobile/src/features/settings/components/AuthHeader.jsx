@@ -1,75 +1,64 @@
 /**
  * @file Branded masthead and language switcher rendered above sign-in and sign-up cards.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Kabootar } from '@/components/Kabootar';
-import { SegmentedOptionBar } from '@/features/settings/components/SegmentedOptionBar';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { Text } from '@/components/Text';
 import { SETTINGS_LANGUAGES } from '@/features/settings/constants';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
+  root: {
+    gap: theme.spacing.lg,
+    marginBottom: theme.spacing.lg,
+  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: theme.spacing.lg,
+    gap: theme.spacing.md,
   },
   titleCol: {
     flex: 1,
-  },
-  title: {
-    ...typeScale.masthead,
-    color: theme.colors.ink,
-    fontFamily: fonts.headline,
-  },
-  subtitle: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  mascotWrap: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: theme.colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexShrink: 1,
+    gap: theme.spacing.xs,
   },
 });
 
 /**
- * Renders the Khabri title, mascot emblem, and quick UI language selector bar.
+ * Renders the Khabri title, perched mascot emblem, and quick UI language selector bar.
  *
  * @param {object} props - Component props.
  * @param {string} props.language - Active UI language code (`en`, `hi`, `gu`).
  * @param {Function} props.onSelectLanguage - Language change callback.
  * @param {Function} props.t - Translation helper.
- * @returns {JSX.Element} Auth header fragment.
+ * @returns {JSX.Element} Auth header block.
  */
 export function AuthHeader({ language, onSelectLanguage, t }) {
   const styles = useStyles(createStyles);
 
   return (
-    <>
+    <View style={styles.root}>
       <View style={styles.headerRow}>
         <View style={styles.titleCol}>
-          <Text style={styles.title}>{t('app.name')}</Text>
-          <Text style={styles.subtitle}>{t('auth.subtitle')}</Text>
+          <Text variant="display" color="ink">
+            {t('app.name')}
+          </Text>
+          <Text variant="body" color="inkMuted">
+            {t('auth.subtitle')}
+          </Text>
         </View>
-        <View style={styles.mascotWrap}>
-          <Kabootar size={40} flap />
-        </View>
+        <Kabootar pose="perched" size={64} />
       </View>
 
-      <SegmentedOptionBar
-        options={SETTINGS_LANGUAGES.map((l) => ({ key: l.code, label: l.label }))}
+      <SegmentedControl
+        options={SETTINGS_LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
         value={language}
-        onSelect={onSelectLanguage}
-        minHeight={40}
-        marginBottom={16}
+        onChange={onSelectLanguage}
+        accessibilityLabel={t('me.language')}
       />
-    </>
+    </View>
   );
 }

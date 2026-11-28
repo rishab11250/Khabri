@@ -1,119 +1,56 @@
 /**
- * @file Discover header toolbar combining Link/Photo intake buttons, clipboard suggestion, search input, and category filter pills.
+ * @file Discover header toolbar combining Link/Photo intake buttons, clipboard suggestion, search input, and category filter chips.
  */
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { NewspaperButton } from '@/components/NewspaperButton';
+import { Button } from '@/components/Button';
+import { FilterChip } from '@/components/Chip';
+import { SearchField } from '@/components/SearchField';
+import { Surface } from '@/components/Surface';
+import { Text } from '@/components/Text';
 import { INTEREST_CATEGORIES } from '@/constants/india';
-import { typeScale } from '@/theme/typography';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
+  root: {
+    gap: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
   ctaRow: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
-    marginBottom: theme.spacing.md,
   },
   flexOne: {
     flex: 1,
   },
-  clipboardCard: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.accent,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.md,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+  clipboardBody: {
     gap: theme.spacing.xs,
   },
   clipboardHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  clipboardLabel: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyBold,
-  },
-  clipboardUrl: {
-    ...typeScale.caption,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
+    gap: theme.spacing.xs,
   },
   clipboardBtns: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
-    marginTop: 4,
-  },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.sm,
-    paddingHorizontal: theme.spacing.md,
-    marginBottom: theme.spacing.sm,
-    gap: theme.spacing.sm,
-  },
-  searchInput: {
-    ...typeScale.body,
-    flex: 1,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
-    paddingVertical: theme.spacing.md,
-  },
-  clearBtn: {
-    minWidth: 32,
-    minHeight: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errorText: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyMedium,
-    marginBottom: theme.spacing.xs,
+    marginTop: theme.spacing.xs,
   },
   pillsScroll: {
     flexGrow: 0,
     flexShrink: 0,
-    marginBottom: theme.spacing.md,
   },
   pillsContent: {
     gap: theme.spacing.xs,
     alignItems: 'center',
-    paddingVertical: 2,
-  },
-  pill: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.pill,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: 8,
-    minHeight: 38,
-    justifyContent: 'center',
-  },
-  pillActive: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
-  },
-  pillText: {
-    ...typeScale.caption,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
-  },
-  pillTextActive: {
-    color: theme.colors.onAccent,
+    paddingRight: theme.spacing.md,
   },
 });
 
 /**
- * Renders intake entry actions, optional clipboard URL prompt, search bar, and category filter strip.
+ * Renders intake entry actions, optional clipboard URL prompt, search bar, and category filter chips.
  *
  * @param {object} props - Component props.
  * @param {Function} props.t - Translation helper.
@@ -146,69 +83,61 @@ export function DiscoverToolbar({
   const styles = useStyles(createStyles);
 
   return (
-    <>
+    <View style={styles.root}>
       <View style={styles.ctaRow}>
         <View style={styles.flexOne}>
-          <NewspaperButton
-            variant="card"
+          <Button
+            variant="tonal"
+            size="md"
             icon="link-outline"
             label={t('add.pasteLink')}
             onPress={onPressPasteLink}
+            fullWidth
           />
         </View>
         <View style={styles.flexOne}>
-          <NewspaperButton
-            variant="primary"
+          <Button
+            variant="filled"
+            size="md"
             icon="camera-outline"
             label={t('add.scanPhoto')}
             onPress={onPressScanPhoto}
+            fullWidth
           />
         </View>
       </View>
 
       {clipboardUrl ? (
-        <View style={styles.clipboardCard}>
-          <View style={styles.clipboardHead}>
-            <Ionicons name="clipboard-outline" size={14} color={theme.colors.accent} />
-            <Text style={styles.clipboardLabel}>{t('add.clipboardTitle')}</Text>
+        <Surface tone="primaryContainer" border="primary" padding="md">
+          <View style={styles.clipboardBody}>
+            <View style={styles.clipboardHead}>
+              <Ionicons name="clipboard-outline" size={16} color={theme.colors.primary} />
+              <Text variant="caption" color="primary" weight="bold">
+                {t('add.clipboardTitle')}
+              </Text>
+            </View>
+            <Text variant="caption" color="ink" numberOfLines={1}>
+              {clipboardUrl}
+            </Text>
+            <View style={styles.clipboardBtns}>
+              <Button size="sm" variant="filled" label={t('add.watchLink')} onPress={onWatchClipboard} />
+              <Button size="sm" variant="outlined" label={t('common.skip')} onPress={onClearClipboard} />
+            </View>
           </View>
-          <Text numberOfLines={1} style={styles.clipboardUrl}>
-            {clipboardUrl}
-          </Text>
-          <View style={styles.clipboardBtns}>
-            <NewspaperButton size="sm" label={t('add.watchLink')} onPress={onWatchClipboard} />
-            <NewspaperButton
-              size="sm"
-              variant="secondary"
-              label={t('common.skip')}
-              onPress={onClearClipboard}
-            />
-          </View>
-        </View>
+        </Surface>
       ) : null}
 
-      <View style={styles.searchBox}>
-        <Ionicons name="search-outline" size={18} color={theme.colors.muted} />
-        <TextInput
-          value={search}
-          onChangeText={onChangeSearch}
-          placeholder={t('discover.searchPlaceholder')}
-          placeholderTextColor={theme.colors.muted}
-          accessibilityLabel={t('discover.searchPlaceholder')}
-          style={styles.searchInput}
-        />
-        {search ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => onChangeSearch('')}
-            style={styles.clearBtn}
-          >
-            <Ionicons name="close-circle" size={18} color={theme.colors.muted} />
-          </Pressable>
-        ) : null}
-      </View>
+      <SearchField
+        value={search}
+        onChangeText={onChangeSearch}
+        placeholder={t('discover.searchPlaceholder')}
+      />
 
-      {actionError ? <Text style={styles.errorText}>{actionError}</Text> : null}
+      {actionError ? (
+        <Text variant="caption" color="primary" weight="medium">
+          {actionError}
+        </Text>
+      ) : null}
 
       <ScrollView
         horizontal
@@ -216,22 +145,15 @@ export function DiscoverToolbar({
         style={styles.pillsScroll}
         contentContainerStyle={styles.pillsContent}
       >
-        {['', ...INTEREST_CATEGORIES].map((cat) => {
-          const active = category === cat;
-          return (
-            <Pressable
-              key={cat || 'all'}
-              accessibilityRole="button"
-              onPress={() => onChangeCategory(cat)}
-              style={[styles.pill, active ? styles.pillActive : null]}
-            >
-              <Text style={[styles.pillText, active ? styles.pillTextActive : null]}>
-                {cat ? t(`onboarding.categories.${cat}`) : t('discover.allCategories')}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {['', ...INTEREST_CATEGORIES].map((cat) => (
+          <FilterChip
+            key={cat || 'all'}
+            label={cat ? t(`onboarding.categories.${cat}`) : t('discover.allCategories')}
+            selected={category === cat}
+            onPress={() => onChangeCategory(cat)}
+          />
+        ))}
       </ScrollView>
-    </>
+    </View>
   );
 }

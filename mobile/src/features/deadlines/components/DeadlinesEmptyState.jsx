@@ -1,66 +1,65 @@
 /**
- * @file Empty/loading placeholder card for the Deadlines screen with a quick-add prompt.
+ * @file Skeleton loading and Kabootar empty placeholder for the Deadlines screen.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Kabootar } from '@/components/Kabootar';
-import { NewspaperButton } from '@/components/NewspaperButton';
-import { typeScale } from '@/theme/typography';
+import { RowSkeleton } from '@/components/Skeleton';
+import { EmptyState, ErrorState } from '@/components/StateViews';
+import { Surface } from '@/components/Surface';
 import { useStyles } from '@/theme/useStyles';
 
-const createStyles = (theme, fonts) => ({
-  card: {
-    backgroundColor: theme.colors.card,
-    borderColor: theme.colors.ruleSubtle,
-    borderWidth: theme.borders.hairline,
-    borderRadius: theme.radii.lg,
-    padding: theme.spacing.xl,
-    alignItems: 'center',
-    gap: theme.spacing.md,
-  },
-  mascotWrap: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    backgroundColor: theme.colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  message: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-    textAlign: 'center',
-  },
-  ctaWrap: {
-    width: '100%',
+const createStyles = (theme) => ({
+  skeletonBox: {
+    gap: theme.spacing.xs,
   },
 });
 
 /**
- * Renders the empty or loading state when no deadlines are listed.
+ * Renders row skeletons while loading, ErrorState on failure, or a perched-Kabootar empty state.
  *
  * @param {object} props - Component props.
  * @param {Function} props.t - Translation helper.
- * @param {boolean} props.isLoading - Displays loading copy while deadlines fetch.
- * @param {boolean} props.showAdd - Hides the quick-add CTA when the add form is already open.
- * @param {Function} props.onShowAdd - Opens the manual deadline creation form.
- * @returns {JSX.Element} Empty-state card.
+ * @param {boolean} props.isLoading - Displays skeleton rows while deadlines fetch.
+ * @param {boolean} [props.isError] - Displays retryable error state when fetch fails.
+ * @param {string} [props.errorMessage] - Optional error message.
+ * @param {Function} [props.onRetry] - Retry callback for error state.
+ * @param {boolean} props.showAdd - Hides the quick-add CTA when the add Sheet is already open.
+ * @param {Function} props.onShowAdd - Opens the manual deadline creation Sheet.
+ * @returns {JSX.Element} Empty-state, error, or skeleton card.
  */
-export function DeadlinesEmptyState({ t, isLoading, showAdd, onShowAdd }) {
+export function DeadlinesEmptyState({ t, isLoading, isError, errorMessage, onRetry, showAdd, onShowAdd }) {
   const styles = useStyles(createStyles);
 
-  return (
-    <View style={styles.card}>
-      <View style={styles.mascotWrap}>
-        <Kabootar size={56} />
-      </View>
-      <Text style={styles.message}>{isLoading ? t('common.loading') : t('deadlines.empty')}</Text>
-      {!showAdd ? (
-        <View style={styles.ctaWrap}>
-          <NewspaperButton icon="add" label={t('deadlines.addTitle')} onPress={onShowAdd} />
+  if (isLoading) {
+    return (
+      <Surface tone="surface" border="hairline" padding="md">
+        <View style={styles.skeletonBox}>
+          <RowSkeleton />
+          <RowSkeleton />
+          <RowSkeleton />
         </View>
-      ) : null}
-    </View>
+      </Surface>
+    );
+  }
+
+  if (isError) {
+    return (
+      <ErrorState
+        title={t('common.error')}
+        description={errorMessage}
+        actionLabel={t('common.retry')}
+        onAction={onRetry}
+      />
+    );
+  }
+
+  return (
+    <EmptyState
+      pose="perched"
+      title={t('deadlines.title')}
+      description={t('deadlines.empty')}
+      actionLabel={!showAdd ? t('deadlines.addTitle') : undefined}
+      onAction={!showAdd ? onShowAdd : undefined}
+    />
   );
 }

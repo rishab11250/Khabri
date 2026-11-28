@@ -2,68 +2,44 @@
  * @file Sub-components for KhabarCard: source/impact header, before/after rail diff, and why footer.
  */
 import { Ionicons } from '@expo/vector-icons';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { typeScale } from '@/theme/typography';
+import { ImpactBadge } from '@/components/ImpactBadge';
+import { SourceAvatar } from '@/components/SourceAvatar';
+import { Text } from '@/components/Text';
+import { TrustTag } from '@/components/TrustTag';
 import { useStyles } from '@/theme/useStyles';
 import { useTheme } from '@/theme/useTheme';
 
-const createStyles = (theme, fonts) => ({
+const createStyles = (theme) => ({
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: theme.spacing.sm,
   },
   sourceWrap: {
     flex: 1,
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  sourceMeta: {
+    flex: 1,
+    flexShrink: 1,
+    gap: 2,
+  },
+  datelineRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: theme.spacing.xs,
   },
-  sourceName: {
-    ...typeScale.caption,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyBold,
-    flexShrink: 1,
-  },
-  timeAgo: {
-    ...typeScale.caption,
-    ...typeScale.tabular,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
-  },
-  impactBadge: {
-    borderRadius: theme.radii.xs,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 3,
-  },
-  impactHighBg: {
-    backgroundColor: theme.colors.accent,
-  },
-  impactMedBg: {
-    backgroundColor: theme.colors.haldiSoft,
-  },
-  impactLowBg: {
-    backgroundColor: theme.colors.surfaceAlt,
-  },
-  impactText: {
-    ...typeScale.caption,
-    fontFamily: fonts.bodyBold,
-  },
-  impactHighText: {
-    color: theme.colors.onAccent,
-  },
-  impactMedText: {
-    color: theme.colors.haldi,
-  },
-  impactLowText: {
-    color: theme.colors.muted,
-  },
   diffBox: {
-    backgroundColor: theme.colors.surfaceAlt,
-    borderRadius: theme.radii.sm,
+    backgroundColor: theme.colors.surfaceVariant,
+    borderRadius: theme.radii.md,
+    borderCurve: 'continuous',
     padding: theme.spacing.md,
     gap: theme.spacing.sm,
   },
@@ -78,79 +54,42 @@ const createStyles = (theme, fonts) => ({
   dotBefore: {
     width: 8,
     height: 8,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: theme.colors.muted,
+    borderRadius: theme.radii.pill,
+    borderWidth: theme.borders.rule,
+    borderColor: theme.colors.outlineStrong,
   },
   railLine: {
     width: 1.5,
     flex: 1,
-    backgroundColor: theme.colors.ruleSubtle,
+    backgroundColor: theme.colors.outline,
     marginTop: 4,
   },
   dotAfterBase: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: theme.radii.pill,
   },
-  dotHigh: {
-    backgroundColor: theme.colors.accent,
-  },
-  dotMed: {
-    backgroundColor: theme.colors.haldi,
-  },
-  dotLow: {
-    backgroundColor: theme.colors.neem,
-  },
+  dotHigh: { backgroundColor: theme.colors.primary },
+  dotMed: { backgroundColor: theme.colors.warning },
+  dotLow: { backgroundColor: theme.colors.tertiary },
   beforeCol: {
     flex: 1,
+    flexShrink: 1,
     gap: 2,
-  },
-  beforeLabel: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.bodyBold,
-  },
-  beforeText: {
-    ...typeScale.body,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
   },
   afterCard: {
     flex: 1,
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.radii.xs,
+    flexShrink: 1,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.sm,
+    borderCurve: 'continuous',
     padding: theme.spacing.sm,
     borderLeftWidth: 3,
     gap: 2,
   },
-  borderHigh: {
-    borderLeftColor: theme.colors.accent,
-  },
-  borderMed: {
-    borderLeftColor: theme.colors.haldi,
-  },
-  borderLow: {
-    borderLeftColor: theme.colors.neem,
-  },
-  afterLabelBase: {
-    ...typeScale.caption,
-    fontFamily: fonts.bodyBold,
-  },
-  labelHigh: {
-    color: theme.colors.accent,
-  },
-  labelMed: {
-    color: theme.colors.haldi,
-  },
-  labelLow: {
-    color: theme.colors.neem,
-  },
-  afterText: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.bodyMedium,
-  },
+  borderHigh: { borderLeftColor: theme.colors.primary },
+  borderMed: { borderLeftColor: theme.colors.warning },
+  borderLow: { borderLeftColor: theme.colors.tertiary },
   whyRow: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
@@ -161,82 +100,94 @@ const createStyles = (theme, fonts) => ({
   },
   whyWrap: {
     flex: 1,
+    flexShrink: 1,
     gap: 2,
-  },
-  whyText: {
-    ...typeScale.body,
-    color: theme.colors.ink,
-    fontFamily: fonts.body,
-  },
-  aiNote: {
-    ...typeScale.caption,
-    color: theme.colors.muted,
-    fontFamily: fonts.body,
   },
   footer: {
     borderTopWidth: theme.borders.hairline,
-    borderTopColor: theme.colors.ruleSubtle,
+    borderTopColor: theme.colors.outline,
     paddingTop: theme.spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 36,
-  },
-  readMore: {
-    ...typeScale.caption,
-    color: theme.colors.accent,
-    fontFamily: fonts.bodyBold,
+    minHeight: 32,
   },
 });
 
 /**
- * Renders the top metadata row showing trust badge, source name, age, and impact pill.
+ * Renders the top metadata row showing SourceAvatar, source name, age, trust tag, and impact badge.
  *
  * @param {object} props - Component props.
  * @param {string} props.trust - Deterministic trust classification (`OFFICIAL`, `REPORTED`, etc.).
  * @param {string} props.sourceName - Human-readable portal title.
+ * @param {string} [props.sourceUrl] - Optional source portal URL for favicon lookup.
  * @param {string} props.timeAgo - Compact relative detection age (e.g. `12m`).
  * @param {string} props.impact - Impact severity (`HIGH`, `MEDIUM`, `LOW`).
  * @param {Function} props.t - Translation helper.
  * @returns {JSX.Element} Card header row.
  */
-export function KhabarCardHeader({ trust, sourceName, timeAgo, impact, t }) {
-  const theme = useTheme();
+export function KhabarCardHeader({ trust, sourceName, sourceUrl, timeAgo, impact, t }) {
   const styles = useStyles(createStyles);
-
-  const trustIcon =
-    trust === 'OFFICIAL'
-      ? { name: 'shield-checkmark', color: theme.colors.neem }
-      : trust === 'REPORTED'
-        ? { name: 'newspaper-outline', color: theme.colors.ink }
-        : { name: 'help-circle-outline', color: theme.colors.muted };
-
-  const badgeBg =
-    impact === 'HIGH'
-      ? styles.impactHighBg
-      : impact === 'MEDIUM'
-        ? styles.impactMedBg
-        : styles.impactLowBg;
-  const badgeText =
-    impact === 'HIGH'
-      ? styles.impactHighText
-      : impact === 'MEDIUM'
-        ? styles.impactMedText
-        : styles.impactLowText;
+  const label = sourceName || t('card.unknownSource');
 
   return (
     <View style={styles.headerRow}>
       <View style={styles.sourceWrap}>
-        <Ionicons name={trustIcon.name} size={14} color={trustIcon.color} />
-        <Text numberOfLines={1} style={styles.sourceName}>
-          {sourceName || t('card.unknownSource')}
-        </Text>
-        {timeAgo ? <Text style={styles.timeAgo}>· {timeAgo}</Text> : null}
+        <SourceAvatar name={label} url={sourceUrl} size="sm" />
+        <View style={styles.sourceMeta}>
+          <View style={styles.datelineRow}>
+            <Text variant="label" color="ink" numberOfLines={1}>
+              {label}
+            </Text>
+            {timeAgo ? (
+              <Text variant="caption" color="inkMuted" tabular>
+                · {timeAgo}
+              </Text>
+            ) : null}
+          </View>
+          <TrustTag trust={trust} />
+        </View>
       </View>
-      <View style={[styles.impactBadge, badgeBg]}>
-        <Text style={[styles.impactText, badgeText]}>{impact}</Text>
-      </View>
+      <ImpactBadge impact={impact} />
     </View>
+  );
+}
+
+function HighlightedDiffText({ before, after, isCompact, highlightColor }) {
+  if (!before || !after) {
+    return (
+      <Text variant="body" color="ink" weight="medium" numberOfLines={isCompact ? 2 : undefined}>
+        {after}
+      </Text>
+    );
+  }
+  const beforeWords = new Set(
+    before
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w) => w.replace(/[^a-z0-9\u0900-\u097F\u0A80-\u0AFF]/gi, ''))
+      .filter(Boolean),
+  );
+  const tokens = after.split(/(\s+)/);
+  return (
+    <Text variant="body" color="ink" weight="medium" numberOfLines={isCompact ? 2 : undefined}>
+      {tokens.map((token, idx) => {
+        const clean = token
+          .toLowerCase()
+          .replace(/[^a-z0-9\u0900-\u097F\u0A80-\u0AFF]/gi, '');
+        const isChanged = clean.length > 1 && !beforeWords.has(clean);
+        return (
+          <Text
+            key={idx}
+            variant="body"
+            color={isChanged ? highlightColor : 'ink'}
+            weight={isChanged ? 'bold' : 'medium'}
+          >
+            {token}
+          </Text>
+        );
+      })}
+    </Text>
   );
 }
 
@@ -261,8 +212,8 @@ export function KhabarCardDiff({ before, after, impact, isCompact, t }) {
       : impact === 'MEDIUM'
         ? styles.borderMed
         : styles.borderLow;
-  const labelTone =
-    impact === 'HIGH' ? styles.labelHigh : impact === 'MEDIUM' ? styles.labelMed : styles.labelLow;
+  const labelColor =
+    impact === 'HIGH' ? 'primary' : impact === 'MEDIUM' ? 'warning' : 'tertiary';
 
   return (
     <View style={styles.diffBox}>
@@ -273,8 +224,10 @@ export function KhabarCardDiff({ before, after, impact, isCompact, t }) {
             <View style={styles.railLine} />
           </View>
           <View style={styles.beforeCol}>
-            <Text style={styles.beforeLabel}>{t('card.before')}</Text>
-            <Text numberOfLines={isCompact ? 2 : undefined} style={styles.beforeText}>
+            <Text variant="caption" color="inkMuted" weight="bold">
+              {t('card.before')}
+            </Text>
+            <Text variant="body" color="inkMuted" numberOfLines={isCompact ? 2 : undefined}>
               {before}
             </Text>
           </View>
@@ -286,10 +239,15 @@ export function KhabarCardDiff({ before, after, impact, isCompact, t }) {
           <View style={[styles.dotAfterBase, dotTone]} />
         </View>
         <View style={[styles.afterCard, borderTone]}>
-          <Text style={[styles.afterLabelBase, labelTone]}>{t('card.after')}</Text>
-          <Text numberOfLines={isCompact ? 2 : undefined} style={styles.afterText}>
-            {after}
+          <Text variant="caption" color={labelColor} weight="bold">
+            {t('card.after')}
           </Text>
+          <HighlightedDiffText
+            before={before}
+            after={after}
+            isCompact={isCompact}
+            highlightColor={labelColor}
+          />
         </View>
       </View>
     </View>
@@ -318,22 +276,26 @@ export function KhabarCardFooter({ whyText, showWhy, showReadMore, isCompact, t 
           <Ionicons
             name="sparkles-outline"
             size={15}
-            color={theme.colors.accent}
+            color={theme.colors.primary}
             style={styles.whyIcon}
           />
           <View style={styles.whyWrap}>
-            <Text numberOfLines={isCompact ? 2 : undefined} style={styles.whyText}>
+            <Text variant="body" color="ink" numberOfLines={isCompact ? 2 : undefined}>
               {whyText}
             </Text>
-            <Text style={styles.aiNote}>{t('card.aiNote')}</Text>
+            <Text variant="caption" color="inkMuted">
+              {t('card.aiNote')}
+            </Text>
           </View>
         </View>
       ) : null}
 
       {showReadMore ? (
         <View style={styles.footer}>
-          <Text style={styles.readMore}>{t('card.readMore')}</Text>
-          <Ionicons name="arrow-forward" size={16} color={theme.colors.accent} />
+          <Text variant="label" color="primary" weight="bold">
+            {t('card.readMore')}
+          </Text>
+          <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
         </View>
       ) : null}
     </>

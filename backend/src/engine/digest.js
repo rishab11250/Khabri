@@ -26,7 +26,9 @@ function groupByUserId(rows) {
 }
 
 function toMinutes(hhmm) {
-  const [h, m] = String(hhmm || '').split(':').map(Number);
+  const [h, m] = String(hhmm || '')
+    .split(':')
+    .map(Number);
   if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
   return h * 60 + m;
 }

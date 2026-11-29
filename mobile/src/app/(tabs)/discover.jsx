@@ -93,7 +93,11 @@ export default function DiscoverScreen() {
         queryClient.invalidateQueries({ queryKey: ['watches'] }),
         queryClient.invalidateQueries({ queryKey: ['feed'] }),
       ]);
-      setSnackbar({ visible: true, message: `${t('discover.following')}: ${query}`, tone: 'success' });
+      setSnackbar({
+        visible: true,
+        message: `${t('discover.following')}: ${query}`,
+        tone: 'success',
+      });
       setSearch('');
     } catch (err) {
       setSnackbar({ visible: true, message: err?.message || t('common.error'), tone: 'error' });

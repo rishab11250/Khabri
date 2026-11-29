@@ -41,7 +41,13 @@ export function CircleRow({ item, t, onPress }) {
 
   return (
     <View style={styles.wrapper}>
-      <Card tone="surface" border="hairline" padding="md" onPress={onPress} accessibilityLabel={item.name}>
+      <Card
+        tone="surface"
+        border="hairline"
+        padding="md"
+        onPress={onPress}
+        accessibilityLabel={item.name}
+      >
         <View style={styles.row}>
           <SourceAvatar name={item.name} size="md" />
           <View style={styles.textCol}>

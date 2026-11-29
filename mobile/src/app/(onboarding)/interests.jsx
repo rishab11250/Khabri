@@ -149,10 +149,20 @@ export default function OnboardingInterestsScreen() {
 
       <View style={styles.actions}>
         <View style={styles.backWrap}>
-          <Button variant="outlined" label={t('common.back')} onPress={() => router.back()} fullWidth />
+          <Button
+            variant="outlined"
+            label={t('common.back')}
+            onPress={() => router.back()}
+            fullWidth
+          />
         </View>
         <View style={styles.continueWrap}>
-          <Button variant="filled" label={t('common.continue')} onPress={handleContinue} fullWidth />
+          <Button
+            variant="filled"
+            label={t('common.continue')}
+            onPress={handleContinue}
+            fullWidth
+          />
         </View>
       </View>
     </ScreenShell>

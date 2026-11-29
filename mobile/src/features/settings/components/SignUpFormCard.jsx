@@ -165,7 +165,10 @@ export function SignUpFormCard({
         <View style={styles.strengthWrap}>
           <View style={styles.strengthBars}>
             {[1, 2, 3, 4].map((level) => (
-              <View key={level} style={[styles.barBase, level <= strength.score ? barTone : null]} />
+              <View
+                key={level}
+                style={[styles.barBase, level <= strength.score ? barTone : null]}
+              />
             ))}
           </View>
           <Text variant="caption" color={labelColor} weight="bold">

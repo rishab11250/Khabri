@@ -26,7 +26,14 @@ const createStyles = (theme) => ({
  * @param {Function} props.onBrowseDiscover - Navigates to the Discover tab.
  * @returns {JSX.Element} Loading, error, or empty card.
  */
-export function WatchesEmptyState({ t, isLoading, isError, errorMessage, onRetry, onBrowseDiscover }) {
+export function WatchesEmptyState({
+  t,
+  isLoading,
+  isError,
+  errorMessage,
+  onRetry,
+  onBrowseDiscover,
+}) {
   const styles = useStyles(createStyles);
 
   if (isLoading) {

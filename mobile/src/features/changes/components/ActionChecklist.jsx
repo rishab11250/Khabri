@@ -66,7 +66,8 @@ export function ActionChecklist({ items, localChecklistDone, onToggle }) {
             const isDone =
               localChecklistDone[item.id] !== undefined ? localChecklistDone[item.id] : item.done;
             // Synthetic raw-/tr- fallback items have no ChecklistItem document to toggle in backend.
-            const canToggle = !String(item.id).startsWith('raw-') && !String(item.id).startsWith('tr-');
+            const canToggle =
+              !String(item.id).startsWith('raw-') && !String(item.id).startsWith('tr-');
             return (
               <PressableScale
                 key={item.id}

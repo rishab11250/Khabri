@@ -107,11 +107,7 @@ export default function OnboardingStateScreen() {
             {statusMessage}
           </Text>
         ) : null}
-        <SearchField
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('onboarding.allIndia')}
-        />
+        <SearchField value={query} onChangeText={setQuery} placeholder={t('onboarding.allIndia')} />
       </View>
 
       <FlatList
@@ -161,7 +157,12 @@ export default function OnboardingStateScreen() {
           />
         </View>
         <View style={styles.continueWrap}>
-          <Button variant="filled" label={t('common.continue')} onPress={handleContinue} fullWidth />
+          <Button
+            variant="filled"
+            label={t('common.continue')}
+            onPress={handleContinue}
+            fullWidth
+          />
         </View>
       </View>
     </ScreenShell>

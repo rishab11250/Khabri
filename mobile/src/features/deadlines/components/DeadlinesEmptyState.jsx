@@ -27,7 +27,15 @@ const createStyles = (theme) => ({
  * @param {Function} props.onShowAdd - Opens the manual deadline creation Sheet.
  * @returns {JSX.Element} Empty-state, error, or skeleton card.
  */
-export function DeadlinesEmptyState({ t, isLoading, isError, errorMessage, onRetry, showAdd, onShowAdd }) {
+export function DeadlinesEmptyState({
+  t,
+  isLoading,
+  isError,
+  errorMessage,
+  onRetry,
+  showAdd,
+  onShowAdd,
+}) {
   const styles = useStyles(createStyles);
 
   if (isLoading) {

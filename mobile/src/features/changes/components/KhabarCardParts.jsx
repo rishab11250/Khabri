@@ -165,16 +165,14 @@ function HighlightedDiffText({ before, after, isCompact, highlightColor }) {
     before
       .toLowerCase()
       .split(/\s+/)
-      .map((w) => w.replace(/[^a-z0-9\u0900-\u097F\u0A80-\u0AFF]/gi, ''))
+      .map((w) => w.replace(/[^\p{L}\p{N}]/gu, ''))
       .filter(Boolean),
   );
   const tokens = after.split(/(\s+)/);
   return (
     <Text variant="body" color="ink" weight="medium" numberOfLines={isCompact ? 2 : undefined}>
       {tokens.map((token, idx) => {
-        const clean = token
-          .toLowerCase()
-          .replace(/[^a-z0-9\u0900-\u097F\u0A80-\u0AFF]/gi, '');
+        const clean = token.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
         const isChanged = clean.length > 1 && !beforeWords.has(clean);
         return (
           <Text
@@ -212,8 +210,7 @@ export function KhabarCardDiff({ before, after, impact, isCompact, t }) {
       : impact === 'MEDIUM'
         ? styles.borderMed
         : styles.borderLow;
-  const labelColor =
-    impact === 'HIGH' ? 'primary' : impact === 'MEDIUM' ? 'warning' : 'tertiary';
+  const labelColor = impact === 'HIGH' ? 'primary' : impact === 'MEDIUM' ? 'warning' : 'tertiary';
 
   return (
     <View style={styles.diffBox}>

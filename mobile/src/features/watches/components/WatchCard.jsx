@@ -91,7 +91,15 @@ const createStyles = (theme) => ({
  * @param {Function} props.onDelete - Requests removal of the watch.
  * @returns {JSX.Element} Watch card element.
  */
-export function WatchCard({ item, t, isRefreshing = false, onToggleMute, onTogglePriority, onRefresh, onDelete }) {
+export function WatchCard({
+  item,
+  t,
+  isRefreshing = false,
+  onToggleMute,
+  onTogglePriority,
+  onRefresh,
+  onDelete,
+}) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const swipeableRef = useRef(null);
@@ -175,12 +183,27 @@ export function WatchCard({ item, t, isRefreshing = false, onToggleMute, onToggl
         </Pressable>
       </View>
     ),
-    [item, onDelete, onToggleMute, styles.swipeDelete, styles.swipeMute, styles.swipeRow, t, theme.colors.primary, theme.colors.warning],
+    [
+      item,
+      onDelete,
+      onToggleMute,
+      styles.swipeDelete,
+      styles.swipeMute,
+      styles.swipeRow,
+      t,
+      theme.colors.primary,
+      theme.colors.warning,
+    ],
   );
 
   return (
     <View style={styles.wrapper}>
-      <ReanimatedSwipeable ref={swipeableRef} friction={2} overshootRight={false} renderRightActions={renderRightActions}>
+      <ReanimatedSwipeable
+        ref={swipeableRef}
+        friction={2}
+        overshootRight={false}
+        renderRightActions={renderRightActions}
+      >
         <Card tone="surface" border={needsAttention ? 'primary' : 'hairline'} padding="md">
           <View style={styles.body}>
             <View style={styles.headerRow}>

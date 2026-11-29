@@ -120,8 +120,18 @@ export function DiscoverToolbar({
               {clipboardUrl}
             </Text>
             <View style={styles.clipboardBtns}>
-              <Button size="sm" variant="filled" label={t('add.watchLink')} onPress={onWatchClipboard} />
-              <Button size="sm" variant="outlined" label={t('common.skip')} onPress={onClearClipboard} />
+              <Button
+                size="sm"
+                variant="filled"
+                label={t('add.watchLink')}
+                onPress={onWatchClipboard}
+              />
+              <Button
+                size="sm"
+                variant="outlined"
+                label={t('common.skip')}
+                onPress={onClearClipboard}
+              />
             </View>
           </View>
         </Surface>

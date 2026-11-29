@@ -60,7 +60,15 @@ const createStyles = (theme) => ({
   },
 });
 
-function WatchedMonitorsState({ styles, theme, t, watches, syncingWatches, onSyncMonitors, router }) {
+function WatchedMonitorsState({
+  styles,
+  theme,
+  t,
+  watches,
+  syncingWatches,
+  onSyncMonitors,
+  router,
+}) {
   return (
     <Surface tone="surface" border="hairline" padding="lg">
       <View style={styles.watchedCard}>
@@ -88,7 +96,9 @@ function WatchedMonitorsState({ styles, theme, t, watches, syncingWatches, onSyn
               key={w.id}
               title={w.title}
               divider={idx < Math.min(4, watches.length) - 1}
-              leading={<View style={[styles.statusDot, w.muted ? styles.dotMuted : styles.dotActive]} />}
+              leading={
+                <View style={[styles.statusDot, w.muted ? styles.dotMuted : styles.dotActive]} />
+              }
               trailing={<Ionicons name="chevron-forward" size={16} color={theme.colors.inkMuted} />}
               onPress={() => router.push('/(tabs)/watching')}
             />

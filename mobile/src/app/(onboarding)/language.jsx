@@ -116,7 +116,13 @@ export default function OnboardingLanguageScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button label={t('common.continue')} onPress={handleContinue} variant="filled" size="lg" fullWidth />
+        <Button
+          label={t('common.continue')}
+          onPress={handleContinue}
+          variant="filled"
+          size="lg"
+          fullWidth
+        />
       </View>
     </ScreenShell>
   );

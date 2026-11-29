@@ -83,7 +83,9 @@ export function useTodayFeed() {
     }
     setSyncingWatches(true);
     try {
-      const results = await Promise.allSettled(eligible.slice(0, 6).map((w) => api.refreshWatch(w.id)));
+      const results = await Promise.allSettled(
+        eligible.slice(0, 6).map((w) => api.refreshWatch(w.id)),
+      );
       const refreshed = results.filter((r) => r.status === 'fulfilled').length;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['watches'] }),

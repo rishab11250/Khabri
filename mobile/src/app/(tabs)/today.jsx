@@ -7,7 +7,6 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -74,12 +73,16 @@ export default function TodayScreen() {
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const queryClient = useQueryClient();
-  const scrollY = useSharedValue(0);
   const readChangeIds = useSettingsStore((s) => s.readChangeIds);
   const markManyRead = useSettingsStore((s) => s.markManyRead);
 
   const [filter, setFilter] = useState('all');
-  const [snackbar, setSnackbar] = useState({ visible: false, message: '', tone: 'default', undo: null });
+  const [snackbar, setSnackbar] = useState({
+    visible: false,
+    message: '',
+    tone: 'default',
+    undo: null,
+  });
 
   const {
     profile,
@@ -246,7 +249,10 @@ export default function TodayScreen() {
                 {t('today.masthead')}
               </Text>
             </View>
-            <TodayHeaderPanels watchCount={watchCount} activeDeadlinesCount={activeDeadlinesCount} />
+            <TodayHeaderPanels
+              watchCount={watchCount}
+              activeDeadlinesCount={activeDeadlinesCount}
+            />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}

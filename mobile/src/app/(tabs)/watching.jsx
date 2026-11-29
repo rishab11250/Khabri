@@ -59,7 +59,12 @@ export default function WatchingScreen() {
   const scrollY = useSharedValue(0);
 
   const [pendingDelete, setPendingDelete] = useState(null);
-  const [snackbar, setSnackbar] = useState({ visible: false, message: '', tone: 'default', undo: null });
+  const [snackbar, setSnackbar] = useState({
+    visible: false,
+    message: '',
+    tone: 'default',
+    undo: null,
+  });
 
   const {
     watches,
@@ -85,15 +90,30 @@ export default function WatchingScreen() {
 
     const rows = [];
     if (attention.length > 0) {
-      rows.push({ type: 'header', id: 'hdr-attention', title: t('watching.sectionAttention'), count: attention.length });
+      rows.push({
+        type: 'header',
+        id: 'hdr-attention',
+        title: t('watching.sectionAttention'),
+        count: attention.length,
+      });
       attention.forEach((item) => rows.push({ type: 'watch', id: item.id, item }));
     }
     if (active.length > 0) {
-      rows.push({ type: 'header', id: 'hdr-active', title: t('watching.sectionActive'), count: active.length });
+      rows.push({
+        type: 'header',
+        id: 'hdr-active',
+        title: t('watching.sectionActive'),
+        count: active.length,
+      });
       active.forEach((item) => rows.push({ type: 'watch', id: item.id, item }));
     }
     if (muted.length > 0) {
-      rows.push({ type: 'header', id: 'hdr-muted', title: t('watching.muted'), count: muted.length });
+      rows.push({
+        type: 'header',
+        id: 'hdr-muted',
+        title: t('watching.muted'),
+        count: muted.length,
+      });
       muted.forEach((item) => rows.push({ type: 'watch', id: item.id, item }));
     }
     return rows;

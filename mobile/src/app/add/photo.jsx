@@ -73,7 +73,9 @@ export default function AddPhotoScreen() {
             variant="icon"
             size="sm"
             icon="arrow-back"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/discover'))}
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace('/(tabs)/discover')
+            }
             accessibilityLabel={t('common.back')}
           />
         }

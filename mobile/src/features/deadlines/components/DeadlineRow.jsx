@@ -95,7 +95,9 @@ export function DeadlineRow({ item, t, onToggleDone, onAddCalendar, onDelete }) 
               ) : null}
             </View>
             <CountdownPill
-              daysLeft={countdown.expired ? -Math.max(1, Math.abs(countdown.daysLeft)) : countdown.daysLeft}
+              daysLeft={
+                countdown.expired ? -Math.max(1, Math.abs(countdown.daysLeft)) : countdown.daysLeft
+              }
               label={isDone ? t('deadlines.markDone') : undefined}
               size="sm"
             />

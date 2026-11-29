@@ -130,12 +130,17 @@ export async function getChangeCard(userId, changeId) {
     throw new AppError(404, 'CHANGE_NOT_FOUND', 'Change card not found');
   }
 
-  let [source, checklist] = await Promise.all([
+  const [source, existingChecklist] = await Promise.all([
     Source.findById(change.sourceId).lean(),
     ChecklistItem.find({ userId, changeId: change._id }).lean(),
   ]);
+  let checklist = existingChecklist;
 
-  if (checklist.length === 0 && Array.isArray(change.analysis?.checklist) && change.analysis.checklist.length > 0) {
+  if (
+    checklist.length === 0 &&
+    Array.isArray(change.analysis?.checklist) &&
+    change.analysis.checklist.length > 0
+  ) {
     checklist = await ChecklistItem.insertMany(
       change.analysis.checklist.map((text) => ({
         userId,

@@ -98,7 +98,7 @@ export function KhabarCard({
   compact = true,
   lead = false,
   overrideWhy,
-  index,
+  index: _index,
   onSwipeRead,
   onSwipeMute,
 }) {

@@ -19,7 +19,7 @@ export default {
     android: {
       package: 'com.khabri.app',
       adaptiveIcon: {
-        backgroundColor: '#F4ECDD',
+        backgroundColor: '#0A1744',
         foregroundImage: './assets/android-icon-foreground.png',
         backgroundImage: './assets/android-icon-background.png',
         monochromeImage: './assets/android-icon-monochrome.png',
@@ -72,7 +72,13 @@ export default {
             'Khabri lets you pick contacts to invite to your study or family Circle.',
         },
       ],
-      'expo-notifications',
+      [
+        'expo-notifications',
+        {
+          icon: './assets/notification-icon.png',
+          color: '#0A1744',
+        },
+      ],
       'expo-share-intent',
     ],
     experiments: {
